@@ -66,6 +66,7 @@ main::before{content:"";position:absolute;left:12px;right:12px;top:-12px;height:
 .cov{display:grid;gap:.6em;align-content:center;text-align:center;min-height:15em}.bk .cov h2{font-size:2.6em}.bk .cov p{font-size:1.25em;margin:auto}.bk .cov .yr{font:400 3.4em/1 "Yeseva One",serif;color:var(--gold)}.got .rnd{height:auto;aspect-ratio:1;object-fit:cover;border-radius:12px}.frm{border:5px double var(--gold);border-radius:14px;min-height:17em;display:grid;place-content:center;justify-items:center;gap:.4em;background:#fff9}.frm b{font:400 8em/1 "Yeseva One",serif;color:var(--red);animation:gl 2.6s ease-in-out infinite}.ln{border-bottom:2px dotted var(--gold);padding:.9em 0 .3em;max-width:none;color:var(--soft)}
 @media(max-width:700px) and (orientation:portrait){#book{overflow:auto;place-content:start center;padding:10px}#book .bk{width:calc(100vw - 20px);aspect-ratio:auto;background:#fff7e6;border:2px solid var(--gold);border-radius:14px;padding:16px;display:grid;gap:14px}#book .pg{position:static;width:auto;height:auto;max-height:none;overflow:visible}#book .cov,#book .frm{min-height:0;padding:1em 0}#book .bk .cov h2{font-size:1.9em}#book .nav{flex-wrap:wrap}}
 @media(min-width:1000px){.hosting #panel:has(.ask.two){width:min(1500px,95vw);max-width:none}.hosting .ask.two{grid-template-columns:repeat(4,1fr)}.hosting #panel:has(.words li:nth-child(20)){width:min(1000px,62vw);max-width:none}}
+#razom{position:fixed;inset:0;z-index:20;background:radial-gradient(#0f4a35,#051c13);display:grid;grid-template-rows:minmax(0,1fr) auto;gap:8px;padding:8px}#razom .fr{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;min-height:0}#razom[data-m=both] .fr{grid-template-columns:minmax(0,64fr) minmax(0,36fr);grid-template-rows:minmax(0,1fr)}#razom .fr>div{position:relative;overflow:hidden;border-radius:14px}#razom .fr>[hidden]{display:none}#razom .fr iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;border-radius:0;box-shadow:none}.rz{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center}.rz>*{min-height:40px;padding:6px 14px;font-size:15px}.rz .ghost{color:var(--ink);text-decoration:none;display:inline-flex;align-items:center}.rz [aria-pressed=true]{background:#f4cf7c}.gist #mus{display:none}
 .wait{flex-basis:100%;font-size:16px;color:var(--soft)}.wait .ghost{padding:6px 14px;margin-top:6px}.go.hold{background:#f4cf7c;color:var(--ink);animation:hold 1.8s ease-in-out infinite}@keyframes hold{50%{opacity:.6}}#net{font-size:16px}#net::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;background:#ff5468;margin-right:7px}#net.on::before{background:#5fd08a}
 .dots{display:flex;gap:6px}.dots i{height:7px;flex:1;border-radius:9px;background:var(--line)}.dots i.on{background:var(--gold)}
 .lead{color:var(--soft);font-size:18px}
@@ -618,7 +619,7 @@ napii:{t:"Напої",n:"Святковий напій",sub:"теплий або
 
 /* ============ СТАН ============ */
 const $=q=>document.querySelector(q), esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
-const KEY='smakui2027-3'+(window.SMAKUI?.DEMO||''), NEW=()=>({step:0,name:'',dish:null,out:[],base:null,e:[],s:[],sauce:null,fin:null,cut:0,open:false,nm:0});
+const KEY='smakui2027-3'+(window.SMAKUI?.DEMO||'')+(location.search==='?gist'?'-gist':''), NEW=()=>({step:0,name:'',dish:null,out:[],base:null,e:[],s:[],sauce:null,fin:null,cut:0,open:false,nm:0});
 let S=NEW(), host=0, cue=!window.SMAKUI, left=0, run=false, linkUrl='';
 const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const panel=$('#panel');
@@ -903,6 +904,19 @@ function hbDraw(){let b=$('#book');if(!b){b=document.createElement('div');b.id='
  b.innerHTML=`<div class="bk rec">${hbPages(p).map(x=>`<section class="pg" tabindex="0">${x}</section>`).join('')}</div><div class="nav"><button class="ghost" id="lp" ${hb.i?'':'disabled'}>Попередня</button><button class="ghost" id="ln" ${last?'disabled':''}>Наступна</button>${typeof p==='object'?'<button class="ghost" id="hbr">Інший навмання</button>':''}${hb.L.indexOf('ask')>hb.i?'<button class="ghost" id="hbq">До знака питання</button>':''}<button class="ghost" id="lx">Закрити книгу</button></div>`;
  fitPages(b);$(last?'#lx':'#ln').focus({preventScroll:true})}
 
+/* ============ РАЗОМ: екран ведучої й рецепт гостя поруч (адреса ?razom) ============
+   Праворуч справжній учасник зі своєю пам'яттю, ліворуч звичайний екран ведучої. */
+const RAZOM=location.search==='?razom', GIST=location.search==='?gist', FRAMED=self!==top;
+if(GIST)document.body.classList.add('gist');
+function razom(){
+ const d=document.createElement('div');d.id='razom';const here=location.pathname;
+ d.innerHTML=`<div class="fr"><div class="f1"><iframe title="Екран ведучої" src="${here}#veducha" allow="autoplay"></iframe></div><div class="f2"><iframe title="Рецепт гостя" src="${here}?gist" allow="autoplay"></iframe></div></div><div class="rz" role="group" aria-label="Що показувати"><button class="ghost" data-m="both">Обидва екрани</button><button class="ghost" data-m="guest">Рецепт гостя на весь екран</button><button class="ghost" data-m="host">Лише ведуча</button><button class="go" id="rn" hidden>Далі</button><a class="ghost" href="${here}#veducha">Закрити</a></div>`;
+ document.body.append(d);document.body.style.overflow='hidden';
+ const [h,g]=d.querySelectorAll('iframe');let m='both';
+ const fit=()=>{for(const [f,on] of [[h,m!=='guest'],[g,m!=='host']]){const b=f.parentNode;b.hidden=!on;if(!on)continue;const w=m!=='both'?Math.max(b.clientWidth,1000):f===h?1120:430,k=b.clientWidth/w;f.style.cssText=`width:${w}px;height:${b.clientHeight/k}px;transform:scale(${k})`}};
+ const set=x=>{m=x;d.dataset.m=x;d.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===x));$('#rn').hidden=x!=='guest';fit()};
+ d.addEventListener('click',e=>{const b=e.target.closest('button');if(b?.dataset.m)set(b.dataset.m);if(b?.id==='rn')h.contentDocument.querySelector('#hn')?.click()});
+ addEventListener('resize',fit);set('both')}
 /* ============ КАРТКА-КАРТИНКА ============ */
 const load=async n=>{try{return await createImageBitmap(await (await fetch(IMG(n))).blob())}catch(e){const i=new Image();i.src=IMG(n);try{await i.decode()}catch(_){return null}return i}};
 async function card(){
@@ -970,7 +984,7 @@ function drawHost(){if(hb&&HOST[host].h!=="Книга рецептів"){hb=null
  document.body.classList.add('hosting');const t=HOST[host],k=t.st;view({...DEMO,...k<4?{e:[],s:[]}:k<5?{s:[]}:{},sauce:k>6?0:null,fin:k>7?5:null,cut:t.live?15:8,out:k===2?[6,8,21]:[]},k,k>8);if(k===9)spark();
  if(prompt_()){document.body.classList.add('prompt');panel.innerHTML=`<p class="lead">Зараз на екрані</p><h2>${t.h}</h2><div class="cue say">${speech(t.c)}</div>${HOST[host+1]?`<p class="lead">Далі: ${HOST[host+1].h}</p>`:''}`}else{document.body.classList.remove('prompt');
  panel.innerHTML=`<h1>${t.h}</h1><p class="big">${t.p}</p>${t.x()}`}
- if(!$('.bar')){const b=document.createElement('div');b.className='bar';b.innerHTML='<button class="ghost" id="hp" aria-label="Попередній слайд">Назад</button><button class="go" id="hn">Далі</button><span id="hc"></span><output id="ht"></output><button class="ghost" id="hs"></button>'+(LIVE?'<button class="ghost" id="hf"></button><button class="ghost" id="hr">З нуля</button><span id="net"></span>':'')+'<button class="ghost" id="hx">Вийти</button>';document.body.append(b)}
+ if(!$('.bar')){const b=document.createElement('div');b.className='bar';b.innerHTML='<button class="ghost" id="hp" aria-label="Попередній слайд">Назад</button><button class="go" id="hn">Далі</button><span id="hc"></span><output id="ht"></output><button class="ghost" id="hs"></button>'+(LIVE?'<button class="ghost" id="hf"></button><button class="ghost" id="hr">З нуля</button><span id="net"></span>':'')+(FRAMED?'':(LIVE?'<button class="ghost" id="hg">Рецепт гостя поруч</button>':'')+'<button class="ghost" id="hx">Вийти</button>');document.body.append(b)}
  if(!run&&!left)left=t.m*60;tick();
  const u=$('#url');if(u){if(!linkUrl&&/^https?:/.test(location.href)&&!/claude/.test(location.host))linkUrl=location.href.split(/[#?]/)[0].replace(/index\.html$/,'');u.value=linkUrl;const q=()=>{const z=$('#qr');z.innerHTML='';if(/^https?:\/\/\S+\.\S+/.test(linkUrl)&&window.qrcode)try{const c=qrcode(0,'M');c.addData(linkUrl);c.make();z.innerHTML=c.createSvgTag({cellSize:6,margin:0,scalable:true})}catch(e){}};u.oninput=()=>{linkUrl=u.value.trim();try{localStorage.setItem(KEY+'-url',linkUrl)}catch(e){}q()};q()}}
 function tick(){const o=$('#ht');if(!o)return;o.textContent=fmt(left);o.className=left<0?'late':'';$('#hc').textContent=`${host+1} із ${HOST.length}`;$('#hs').textContent=run?'Пауза':LIVE?'Таймер':'Старт таймера';if(LIVE)netBar()}
@@ -1029,14 +1043,14 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   rename:()=>{S.nm++;document.querySelectorAll('.ttl').forEach(t=>t.textContent=recipe().title);persist()},
   enter:()=>enter(),alone:()=>{solo=true;refresh()},hr:()=>restart(b),hf:()=>{free=!free;command()},read:()=>{leaf=0;book()},hbo:()=>hbOpen(),hbr:()=>{const o=hb.L[hb.i];hb.L[hb.i]=spec(Object.keys(DISH).filter(k=>k!==o.dish)[rndOf(7)]);hbDraw()},hbq:()=>{hb.i=hb.L.indexOf('ask');hbDraw()},ln:()=>{if(hb)return hbGo(1);leaf++;book()},lp:()=>{if(hb)return hbGo(-1);leaf--;book()},lx:()=>{hb=null;$('#book').remove();$('#hbo')?.focus();$('#read')?.focus()},
   img:()=>showCard(b),copy:async()=>{try{await navigator.clipboard.writeText(plain());b.textContent='Скопійовано'}catch(_){b.textContent='Не вдалося скопіювати'}setTimeout(()=>b.textContent='Скопіювати рецепт',2000)},
-  who:()=>{who=!who;drawHost()},hn:()=>slide(1),hp:()=>slide(-1),hs:()=>{run=!run;tick()},hx:()=>{location.hash=''}})[b.id]?.()});
+  who:()=>{who=!who;drawHost()},hn:()=>slide(1),hp:()=>slide(-1),hs:()=>{run=!run;tick()},hg:()=>{location.href=location.pathname+'?razom'},hx:()=>{location.hash=''}})[b.id]?.()});
 document.addEventListener('keydown',e=>{if($('#book')){if(e.key==='Escape')$('#lx').click();if(e.key==='ArrowRight')$('#ln').click();if(e.key==='ArrowLeft')$('#lp').click();return}if(!$('.bar')||e.target.matches('input'))return;if(e.key==='ArrowRight'||e.key==='PageDown')slide(1);if(e.key==='ArrowLeft'||e.key==='PageUp')slide(-1)});
 function chop(){if(S.step!==6||location.hash||S.cut>=CHOPS*toCut(S).length)return;S.cut++;knock();sync()}
 $('#scene').addEventListener('click',chop);
 addEventListener('hashchange',()=>{if(LIVE&&onHost())links.forEach(c=>c.connected&&c.subscribe(TOP_+'#'));draw()});
 
 const valid=s=>s&&Array.isArray(s.out)&&Array.isArray(s.e)&&Array.isArray(s.s)&&s.step>=0&&s.step<10&&(!s.dish||DISH[s.dish]);
-const start=d=>{let v=d?.S;if(!v)try{v=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(valid(v))S={...NEW(),...v};if(d?.host&&!LIVE)host=d.host;try{linkUrl=localStorage.getItem(KEY+'-url')||''}catch(e){}draw();connect()};
+const start=d=>{if(LIVE&&RAZOM)return razom();let v=d?.S;if(!v)try{v=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(valid(v))S={...NEW(),...v};if(d?.host&&!LIVE)host=d.host;try{linkUrl=localStorage.getItem(KEY+'-url')||''}catch(e){}draw();connect()};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,host}));
 addEventListener('load',()=>warm(['holodylnyk','myska','yarmarok',...Array.from({length:12},(_,i)=>'b'+i)]));
 hot?.ready?hot.ready(start):start(hot?.data);
