@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>Створіть свій новорічний рецепт</title>
+<meta name="claude:search" content="Новорічна інтерактивна гра-кухня українською. Учасник обирає страву, викидає зайве з холодильника, складає в кошик і миску баночки зі словами на кшталт «Терпіння», а під срібним ковпаком знаходить справжній персональний рецепт у святковій книзі. Є екран ведучого з таймером на 15 хвилин і музика: «Щедрик» або Jingle Bells. Фотографічна смарагдово-золота кухня з ялинкою.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&family=Yeseva+One&display=swap">
+<style>
+/* Палітра з фотографій: смарагд (фон), крем (папір), золото й червона стрічка (акценти). Одна для обох тем */
+:root{color-scheme:light;--green:#0d3b2a;--deep:#08291d;--paper:#fff8ea;--ink:#173528;--soft:#4b6356;--gold:#c8922e;--red:#a3132a;--line:#e3cfa3}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--deep);color:var(--ink);font:500 17px/1.5 Nunito,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Yeseva One",Georgia,serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(33px,4vw,54px);color:var(--red)}h2{font-size:clamp(27px,3vw,38px);color:var(--red)}h3{font-size:22px;color:var(--green)}
+p{margin:0;max-width:62ch}button,input{font:inherit}button{cursor:pointer;color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}[hidden]{display:none!important}
+#scene{position:fixed;inset:0;overflow:hidden}#scene svg{display:block;width:100%;height:100%}
+#act,#bg{animation:show .7s both}@keyframes show{from{opacity:0}}
+.gl{animation:gl 3s ease-in-out infinite}@keyframes gl{50%{opacity:.15}}
+.dust{animation:du 14s linear infinite}@keyframes du{from{transform:translateY(-60px)}to{transform:translateY(1010px)}}
+.drop{animation:drop .75s cubic-bezier(.5,0,.75,.6) both}@keyframes drop{from{transform:translateY(-560px)}to{transform:none}}
+.box{transition:transform .8s cubic-bezier(.5,-.3,.7,1),opacity .8s;transform-box:fill-box;transform-origin:center}.box.gone{transform:translate(-520px,-90px) rotate(-70deg);opacity:0}
+.fly{animation:fly 1.35s both}@keyframes fly{0%{transform:translate(-620px,-60px) rotate(-14deg);animation-timing-function:cubic-bezier(.3,0,.5,1)}48%{transform:translate(-10px,-400px) rotate(6deg);animation-timing-function:cubic-bezier(.6,0,.9,.6)}78%{transform:translate(0,14px);animation-timing-function:ease-out}88%{transform:translate(0,-12px)}100%{transform:none}}.fly{transform-box:fill-box;transform-origin:center}
+.jig{animation:jig .5s 1.02s;transform-box:fill-box;transform-origin:50% 100%}@keyframes jig{30%{transform:rotate(1.1deg) scaleY(.985)}65%{transform:rotate(-.7deg)}}
+.bit{filter:drop-shadow(3px 7px 5px #3a200a66)}.inb{filter:brightness(.92) drop-shadow(2px 6px 6px #2a140899)}
+.fall{animation:fall .7s cubic-bezier(.5,0,.85,.7) both}@keyframes fall{0%{transform:translateY(-640px)}82%{transform:translateY(8px)}100%{transform:none}}
+.fill{animation:fill 1s both}@keyframes fill{from{transform:scale(.1);opacity:0}}
+.chop{animation:chop .28s both}@keyframes chop{0%{transform:translateY(-10px)}45%{transform:translateY(64px)}100%{transform:none}}
+.cover{animation:cover 1.5s .7s cubic-bezier(.45,0,.5,1) both}@keyframes cover{0%{transform:translate(120px,-880px) rotate(10deg)}78%{transform:translateY(4px)}88%{transform:translateY(-7px)}100%{transform:none}}
+#scene.tap{cursor:pointer}.cnt{font:400 22px/1.2 "Yeseva One",serif;color:var(--green)}
+.jug{opacity:0;animation:pour 2.8s both}@keyframes pour{0%{opacity:0}15%,80%{opacity:1}100%{opacity:0}}
+.dome{opacity:0;animation:lift 2.4s cubic-bezier(.6,0,.3,1) both}@keyframes lift{0%{transform:translate(50px,-6px) scale(.9);opacity:1}25%{transform:none;opacity:1}85%{opacity:1}100%{transform:translate(260px,-900px) rotate(18deg);opacity:0}}
+#sparks circle{animation:sp 2.6s 1s cubic-bezier(.1,.7,.3,1) both}@keyframes sp{0%{transform:none;opacity:0}15%,70%{opacity:1}100%{transform:translate(var(--x),var(--y));opacity:0}}
+main{position:relative;z-index:1;width:min(47vw,660px);margin:clamp(14px,2.4vw,36px);padding:clamp(20px,2.4vw,36px) clamp(18px,2.4vw,36px) 0;background:#fff8eaf5;border-radius:26px;display:flex;flex-direction:column;gap:18px;box-shadow:0 18px 50px #0006}
+main::after{content:"";height:clamp(4px,1vw,14px)}
+.wide main{width:min(60vw,940px)}
+@media(max-width:900px){#app{position:relative}#scene{position:relative;height:clamp(230px,36vh,330px)}main,.wide main{width:auto;margin:-22px 0 0;border-radius:24px 24px 0 0;min-height:66vh;background:var(--paper)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#book{animation:titin .5s both}#book .pg{animation:none}#book .bk{cursor:pointer}#book .pg.l{left:18%}#book .pg.r{left:52.4%}
+.fl{position:absolute;inset:0;perspective:2400px;perspective-origin:50% 42%;pointer-events:none;z-index:3}.fl .pg{overflow:hidden}.sg{position:absolute;transform-origin:0 50%;transform-style:preserve-3d;will-change:transform}
+.fa,.fb{position:absolute;inset:0 -.6px;overflow:hidden;backface-visibility:hidden;background:#fbeedb}.fb{transform:rotateY(180deg)}.fa .in,.fb .in{position:absolute;background:url(img/knyha.webp) center/100% 100%}.fa>i,.fb>i{position:absolute;inset:0;background:#3a2208;opacity:0}
+.fsh{position:absolute;opacity:0;background:linear-gradient(90deg,transparent 20%,#2a1604 48%,#2a1604 52%,transparent 80%) 100% 0/220% 100%;mix-blend-mode:multiply}
+.titul .bar{pointer-events:none}.titul .bar #hn{pointer-events:auto}.titul #mus{z-index:7}
+</style>
+</head>
+<body>
+<div id="app">
+<div id="scene" aria-hidden="true"><svg id="stage" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1672 941" preserveAspectRatio="xMaxYMid slice">
+<defs><radialGradient id="g1"><stop offset="0" stop-color="#fffbe0"/><stop offset=".3" stop-color="#ffd76a" stop-opacity=".75"/><stop offset="1" stop-color="#ffb52e" stop-opacity="0"/></radialGradient>
+<radialGradient id="g2" cx=".34" cy=".28" r=".85"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".28" stop-color="#fff" stop-opacity=".25"/><stop offset=".7" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".4"/></radialGradient>
+<linearGradient id="kn"><stop offset="0" stop-color="#f7fafb"/><stop offset=".45" stop-color="#c3ccd1"/><stop offset=".6" stop-color="#eef2f4"/><stop offset="1" stop-color="#7d878d"/></linearGradient><linearGradient id="g3"><stop offset="0" stop-color="#08291d"/><stop offset="1" stop-color="#08291d" stop-opacity="0"/></linearGradient>
+<clipPath id="kf"><path d="M0 226L12 240 60 268 120 300 195 333 250 316 330 290 400 268 480 240V500H0ZM316 60h42v245h-42z"/></clipPath><clipPath id="kb"><path transform="translate(1260 480) scale(.794)" d="M0 226L12 240 60 268 120 300 195 333 250 316 330 290 400 268 480 240V500H0ZM316 60h42v245h-42z"/></clipPath></defs>
+<g id="bg"></g><g id="act"></g><g id="glow"></g><g id="sparks"></g></svg></div>
+<style>
+#mus{position:fixed;right:16px;bottom:16px;z-index:6;display:flex;flex-direction:column-reverse;align-items:flex-end;gap:8px}
+.hosting #mus{bottom:86px}
+#mus button{background:var(--paper);color:var(--ink);border:3px solid transparent;border-radius:12px;padding:8px 14px;min-height:46px;font-weight:800;font-size:16px}
+#mb{display:flex;gap:8px;align-items:center;box-shadow:0 4px 14px #0005}#mus #mb.on{background:#f4cf7c}
+#mp{background:var(--green);color:var(--paper);border-radius:16px;padding:12px;display:grid;gap:9px;width:210px}
+#mp label{font-size:15px}#mp input{padding:0;min-height:32px;background:none;border:0;accent-color:#f4cf7c}
+@media(max-width:900px){#mus,.hosting #mus{position:absolute;right:12px;top:66px;bottom:auto;flex-direction:column}}
+.snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}#snowF{z-index:9}
+#garl{position:fixed;left:0;right:0;top:0;height:110px;overflow:hidden;pointer-events:none;z-index:0;filter:drop-shadow(0 4px 4px #0006)}#garl svg{display:block}
+.lb{animation:lb 1.6s steps(1) infinite;animation-delay:var(--d)}@keyframes lb{0%,55%{opacity:1}56%,100%{opacity:.35}}.party .lb{animation-duration:.8s;animation-delay:calc(var(--d)/2)}
+main::before{content:"";position:absolute;left:12px;right:12px;top:-12px;height:25px;border-radius:16px 16px 0 0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='25' viewBox='0 0 240 25'%3E%3Cpath d='M0 11C20 2 38 3 58 9S98 13 120 7 170 1 192 7 226 13 240 11V16C232 24 220 24 212 17 202 12 192 13 184 19 176 26 164 24 158 17 146 12 134 13 126 18 118 25 106 24 100 17 88 12 76 13 68 19 60 25 48 24 42 17 32 12 22 13 16 18 10 22 4 21 0 16Z' fill='%23fff'/%3E%3Cpath d='M0 16C4 21 10 22 16 18 22 13 32 12 42 17 48 24 60 25 68 19 76 13 88 12 100 17 106 24 118 25 126 18 134 13 146 12 158 17 164 24 176 26 184 19 192 13 202 12 212 17 220 24 232 24 240 16' fill='none' stroke='%23bcd6e8' stroke-width='1.6'/%3E%3C/svg%3E") repeat-x;filter:drop-shadow(0 3px 2px #0002)}
+@media(min-width:901px){main{margin-top:78px}}@media(max-width:900px){#garl{position:absolute;z-index:1}}
+.oracle{background:var(--green);color:var(--paper);border-radius:14px;padding:12px 16px;max-width:none;animation:show .5s}.oracle b{color:#f4cf7c}.cue p+p{margin-top:9px}.cue .tip{color:#f4cf7c}.ask{list-style:none;margin:0;padding:0;display:grid;gap:8px}.ask li{background:#fff;border:2px solid var(--line);border-radius:12px;padding:9px 14px;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:12px;align-items:center;font-size:clamp(16px,1.35vw,20px);line-height:1.3}.ask b{color:var(--red)}.prompt main{width:min(94vw,820px)}.prompt #garl,.prompt .snow,.prompt #mus,.prompt #scene,.prompt #hq,.prompt #hf,.prompt #hr,.prompt #hx,.prompt main::before{display:none}.prompt main{margin:14px auto 130px;border-radius:22px;min-height:0}.ask.two{grid-template-columns:repeat(2,minmax(0,1fr))}.ask.two li{grid-template-columns:minmax(0,1fr);gap:2px;align-content:start}.say{font-size:clamp(19px,2.2vw,25px);line-height:1.45}
+#pokaz{position:fixed;inset:0;z-index:20;background:radial-gradient(#0f4a35,#051c13);display:grid;grid-template-rows:auto minmax(0,1fr);gap:10px;padding:12px}#pokaz .ph{color:var(--paper);display:flex;gap:8px 14px;flex-wrap:wrap;align-items:center;font-size:16px}#pokaz .ph span{flex:1 1 300px}#pokaz .ghost{color:var(--ink);text-decoration:none;padding:7px 14px;min-height:0}.fr{display:grid;grid-template-columns:minmax(0,72fr) minmax(0,28fr);gap:12px;min-height:0}.fr>div{position:relative;overflow:hidden}.fr iframe{position:absolute;left:50%;top:50%;border:0;border-radius:18px;box-shadow:0 0 0 6px #111,0 12px 30px #0008}@media(max-width:700px){.fr{grid-template-columns:none;grid-template-rows:minmax(0,34fr) minmax(0,66fr)}}
+.cov{display:grid;gap:.6em;align-content:center;text-align:center;min-height:15em}.bk .cov h2{font-size:2.6em}.bk .cov p{font-size:1.25em;margin:auto}.bk .cov .yr{font:400 3.4em/1 "Yeseva One",serif;color:var(--gold)}.got .rnd{height:auto;aspect-ratio:1;object-fit:cover;border-radius:12px}.frm{border:5px double var(--gold);border-radius:14px;min-height:17em;display:grid;place-content:center;justify-items:center;gap:.4em;background:#fff9}.frm b{font:400 8em/1 "Yeseva One",serif;color:var(--red);animation:gl 2.6s ease-in-out infinite}.ln{border-bottom:2px dotted var(--gold);padding:.9em 0 .3em;max-width:none;color:var(--soft)}
+@media(max-width:700px) and (orientation:portrait){#book{overflow:auto;place-content:start center;padding:10px}#book .bk{width:calc(100vw - 20px);aspect-ratio:auto;background:#fff7e6;border:2px solid var(--gold);border-radius:14px;padding:16px;display:grid;gap:14px}#book .pg{position:static;width:auto;height:auto;max-height:none;overflow:visible}#book .cov,#book .frm{min-height:0;padding:1em 0}#book .bk .cov h2{font-size:1.9em}#book .nav{flex-wrap:wrap}}
+@media(min-width:1000px){.hosting #panel:has(.ask.two){width:min(1500px,95vw);max-width:none}.hosting .ask.two{grid-template-columns:repeat(4,1fr)}.hosting #panel:has(.words li:nth-child(20)){width:min(1000px,62vw);max-width:none}}
+#razom{position:fixed;inset:0;z-index:20;background:radial-gradient(#0f4a35,#051c13);display:grid;grid-template-rows:minmax(0,1fr) auto;gap:8px;padding:8px}#razom .fr{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:10px;min-height:0}#razom[data-m=both] .fr{grid-template-columns:minmax(0,64fr) minmax(0,36fr);grid-template-rows:minmax(0,1fr)}#razom .fr>div{position:relative;overflow:hidden;border-radius:14px}#razom .fr>[hidden]{display:none}#razom .fr iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;border-radius:0;box-shadow:none}.rz{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center}.rz>*{min-height:40px;padding:6px 14px;font-size:15px}.rz .ghost{color:var(--ink);text-decoration:none;display:inline-flex;align-items:center}.rz [aria-pressed=true]{background:#f4cf7c}.gist #mus{display:none}
+.titul main,.titul #garl{visibility:hidden}#tit{position:fixed;inset:0;z-index:4;overflow:hidden;background:#06281c}
+#tit .st{position:absolute;left:0;top:50%;transform:translateY(-50%);width:max(100vw,177.7vh);aspect-ratio:1672/941;background:none center/100% 100%;animation:titin 1.4s both}
+#tit h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@keyframes titin{from{opacity:0}}
+.titul .bar{background:none;z-index:6}.titul .bar>*{display:none}.titul .bar #hn{display:inline-flex;opacity:.82;margin-left:auto}.titul #mus{bottom:20px;right:130px;z-index:6}
+@media(orientation:portrait){#tit .st{width:148vw;left:-5vw}}
+.wait{flex-basis:100%;font-size:16px;color:var(--soft)}.wait .ghost{padding:6px 14px;margin-top:6px}.go.hold{background:#f4cf7c;color:var(--ink);animation:hold 1.8s ease-in-out infinite}@keyframes hold{50%{opacity:.6}}#net{font-size:16px}#net::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;background:#ff5468;margin-right:7px}#net.on::before{background:#5fd08a}
+.dots{display:flex;gap:6px}.dots i{height:7px;flex:1;border-radius:9px;background:var(--line)}.dots i.on{background:var(--gold)}
+.lead{color:var(--soft);font-size:18px}
+.go{background:var(--green);color:var(--paper);border:0;border-radius:14px;padding:13px 26px;font-weight:800;font-size:18px;min-height:50px}
+.go:disabled{background:#d9d3bf;color:#6d705f;cursor:not-allowed}.go:not(:disabled):hover{background:#175a41}
+.ghost{background:var(--paper);border:2px solid var(--gold);border-radius:14px;padding:11px 20px;font-weight:700;min-height:48px}.ghost:hover{background:#f8e6bd}
+.nav{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.stick{position:sticky;bottom:0;background:#fff8ea;padding:12px 0;z-index:3;border-top:1px solid var(--line)}
+input{background:#fff;color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:12px 16px;width:100%;max-width:420px;min-height:50px;font-weight:700}
+label{font-weight:700;display:grid;gap:7px}
+.plates{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.plates button{display:flex;flex-direction:column;justify-content:flex-start;align-items:center}
+.plates button,.show div{background:#fff;border:0;border-radius:18px;padding:0 0 12px;overflow:hidden;box-shadow:0 3px 12px #17352826;transition:transform .25s}
+.plates img{width:100%;aspect-ratio:1;object-fit:cover;display:block;margin-bottom:9px;transition:transform .5s}.plates button:hover img,.plates [aria-pressed=true] img{transform:scale(1.07)}
+.plates b{display:block;font:400 19px/1.1 "Yeseva One",serif}.plates small{display:block;font-size:14px;line-height:1.25;margin:4px 6px 0;color:var(--soft)}
+.plates [aria-pressed=true]{box-shadow:0 0 0 5px var(--gold)}
+.show div{padding:0}.show img{margin:0}
+@media(max-width:1250px){.plates{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:900px){.plates{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.fridge{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,128px),1fr));gap:10px}
+.fridge button{background:#fff;border:2px solid var(--line);border-radius:12px;min-height:62px;padding:5px 4px;font-weight:800;font-size:15px;line-height:1.2;transition:.4s}
+.fridge button:hover{border-color:var(--gold)}
+.fridge [aria-pressed=true]{transform:rotate(-4deg) scale(.93);background:#f3e4e1;color:#7d2b36;border-color:#d79a9a;text-decoration:line-through 2px var(--red)}
+.jars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 12px;align-items:end}
+.wide .jars{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:1150px){.wide .jars{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:900px){.jars,.wide .jars{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.jars button{background:none;border:0;padding:0;position:relative;container-type:inline-size;transition:transform .25s;filter:drop-shadow(0 5px 7px #17352840);border-radius:16px}
+.jars button:hover{transform:translateY(-4px)}
+.jars img{width:100%;height:auto;display:block}
+.jars span{position:absolute;display:grid;place-items:center;text-align:center;font:800 clamp(12px,min(10.2cqw,var(--f)),19px)/1.1 Nunito,sans-serif;letter-spacing:-.01em}
+.jars [aria-pressed=true]{transform:translateY(-7px);filter:drop-shadow(0 0 3px var(--gold)) drop-shadow(0 0 9px #e9ae3a)}
+.jars [aria-pressed=true]::after{content:"✓";position:absolute;right:2px;top:2px;width:32px;height:32px;border-radius:50%;background:var(--green);color:#fff;font:800 19px/32px Nunito,sans-serif}
+</style>
+<div id="mus"><button id="mb" aria-expanded="false" aria-controls="mp"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 18V5l11-2v12" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="6.2" cy="18" r="3.2" fill="currentColor"/><circle cx="17.2" cy="15" r="3.2" fill="currentColor"/></svg><span>Музика</span></button>
+<div id="mp" hidden><button data-song="sh" aria-pressed="false">«Щедрик»</button><button data-song="jb" aria-pressed="false">Jingle Bells</button><button data-song="" aria-pressed="true">Вимкнути музику</button><label for="vol">Гучність<input type="range" id="vol" min="0" max="100" value="55"></label></div></div>
+<canvas id="snowB" class="snow" aria-hidden="true"></canvas><canvas id="snowF" class="snow" aria-hidden="true"></canvas><div id="garl" aria-hidden="true"></div>
+<main id="panel" aria-live="polite"></main>
+</div>
+<style>
+#mus [data-song][aria-pressed=true]{border-color:#f4cf7c;background:#f8e6bd}
+.flips{display:grid;gap:9px;list-style:none;margin:0;padding:0}
+.flips li{display:grid;grid-template-columns:86px minmax(0,1fr);gap:14px;align-items:center;background:#fff;border-radius:16px;padding:8px 14px 8px 8px;animation:pop .6s both;animation-delay:calc(var(--i)*.35s + 1.6s)}
+@keyframes pop{from{opacity:0;transform:translateX(40px)}}
+.flips img{width:86px;height:72px;object-fit:contain}
+.flips b{color:var(--red);font:400 19px/1.15 "Yeseva One",serif}.flips strong{display:block}.flips small{font-size:15px;color:var(--soft);line-height:1.35;display:block}
+.card{background:#fff;border-radius:20px;overflow:hidden}.card .pic img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover}
+.card .in{padding:clamp(16px,2vw,28px);display:grid;gap:16px}
+.rec ul,.rec ol{margin:0;padding-left:1.5em;display:grid;gap:.45em}.rec ul{list-style:none;padding:0;gap:0}
+.rec ul li{display:flex;justify-content:space-between;gap:14px;border-bottom:1px solid var(--line);padding:.35em 0}.rec ul li span+span{font-weight:800;text-align:right;flex:none;max-width:45%}
+.rec em{font-style:normal;color:var(--red);display:block;font-size:.86em;line-height:1.25}
+.rec ol li::marker{color:var(--red);font-weight:800}
+.wish{background:var(--green);color:var(--paper);border-radius:16px;padding:18px 20px;font:400 1.2em/1.3 "Yeseva One",serif}
+.note{font-size:.88em;color:var(--soft)}
+#save{position:fixed;inset:0;background:#08291df2;color:var(--paper);z-index:9;overflow:auto;padding:18px;display:grid;justify-items:center;gap:14px;align-content:start}#save .ghost{color:var(--ink)}
+#save img{width:min(100%,520px);border-radius:10px}
+#book{position:fixed;inset:0;z-index:8;background:radial-gradient(#0f4a35,#051c13);display:grid;place-content:center;justify-items:center;gap:8px}
+.bk{position:relative;width:min(100vw,calc((100vh - 72px)*1.777));aspect-ratio:1672/941;background:url(img/knyha.webp) center/100% 100%}
+.pg{position:absolute;top:15.2%;height:69%;width:30.4%;overflow:auto;display:grid;gap:.7em;align-content:start;animation:turn .6s both}
+.pg:first-child{left:18%}.pg+.pg{left:52.4%}@keyframes turn{from{opacity:0;transform:perspective(900px) rotateY(24deg)}}
+.pg h2{font-size:1.75em}.pg h3{font-size:1.3em}.pg .pic img{width:100%;aspect-ratio:16/11;object-fit:cover;border-radius:10px;display:block}.pg ul:not(.rl) em{display:inline}.pg ul:not(.rl) em::before{content:" · "}.pg ol{padding-left:1.9em}.got{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.got img{width:100%;height:4.6em;object-fit:contain}.ghost:disabled{opacity:.4;cursor:default}
+#book .nav{justify-content:center;color:var(--paper);min-height:56px}#book .ghost{color:var(--ink)}
+@media(max-width:900px){.wideonly{display:none}.endnav{position:static}}@media(min-width:901px){.card{display:none}}
+.big{font-size:clamp(19px,1.8vw,26px);line-height:1.4;color:var(--soft)}
+.words{display:flex;flex-wrap:wrap;gap:9px;list-style:none;padding:0;margin:0}.words li{background:#fff;border:2px solid var(--line);border-radius:12px;padding:6px 14px;font:400 clamp(17px,1.5vw,23px)/1.2 "Yeseva One",serif}
+.cue{background:var(--green);color:var(--paper);border-radius:16px;padding:16px 20px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--deep);color:var(--paper);padding:10px max(16px,2vw);display:flex;gap:10px;flex-wrap:wrap;align-items:center;z-index:5}.bar .ghost{color:var(--ink)}.bar .go{background:var(--red)}.hosting main{margin-bottom:96px}
+.bar output{font-weight:800;font-size:24px;min-width:74px;font-variant-numeric:tabular-nums}.bar .late{color:#ffb46a}.bar button{padding:8px 14px;white-space:nowrap;min-height:44px;font-size:16px}
+#qr{background:#fff;padding:12px;border-radius:16px;width:min(260px,60vw)}#qr:empty{display:none}#qr svg{display:block;width:100%;height:auto}
+.link{color:var(--soft);font-size:15px}.link a{color:var(--green);font-weight:700}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+{
+/* ============ ФОТО ============
+   Усі картинки лежать у папці img. Щоб замінити фото, покладіть нове під тією самою назвою.
+   d-*.webp — страви, m-*.webp — їхні мініатюри, b0–b11 — баночки, решта — тло, посуд і продукти */
+const PROD=new Set('aiva ananas apelsyn artyshok avokado badian baklazhan banan bazylik beze bilaryba bile biskvit brauni brokoli brynza bulhur buriak buzhenyna chasnyk cheri chornoslyv forel friz halva harbuz hirch horih horobyna horoshok hranat hrusha hryby ikra imbyr indychka kachka kapersy kartoplia keshiu kivi kokos kopch korin kornishon korytsia krevetky krip kukur kunzhut kunzhutch kuraha kurfile kvasolia laim losos lymon malyna manho marmelad marshmelou medovi morkva motsarela mtsybulia myhdal oblipyha ohirok olyvky oshyiok papryka perets polunytsia rebra rodzynky rostbif rozhevyi rozmaryn rukola shokolad shproty sonyah sparzha stehna steik syr syrok tsukini tsvitna tsybulia tunets vialeni vivsiane vynohrad vyshnia yabluko yahody yaitsia'.split(' ')), IMG=n=>`${PROD.has(n)?'produkty':'img'}/${n}.webp`, pic=(k,big)=>`<img src="${IMG((big?'d-':'m-')+k)}" alt="${DISH[k].t}">`;
+// Який продукт на якому фото. Чого тут немає, те показуємо баночкою, з якої воно взялося
+const PIC=[[/Куряче філе/,'kurfile'],[/Копчена курка|Курячі стегна|Кролик/,'stehna'],[/Качина|Качка|Качині/,'kachka'],[/Ростбіф|стейк|Яловича/,'steik'],[/Буженина|ошийок|корейка/,'oshyiok'],[/ребер/,'rebra'],[/індички/,'indychka'],[/Філе (хека|судака|тріски|камбали)/,'bilaryba'],[/Форель|Дорадо|Скумбрія|Короп/,'forel'],[/Шпроти/,'shproty'],[/реветки/,'krevetky'],[/тунець/,'tunets'],[/Броколі|Брюссельська/,'brokoli'],[/Цвітна/,'tsvitna'],[/Печериці/,'hryby'],[/олодкий перець|перчик/,'papryka'],[/огірок/,'ohirok'],[/Маринована червона|^Печена цибуля/,'mtsybulia'],[/Цукіні/,'tsukini'],[/^Морква|морквою|з моркви/,'morkva'],[/Спаржа|Стручкова/,'sparzha'],[/Баклажан/,'baklazhan'],[/Часник головками|Запечений часник/,'chasnyk'],[/^Зелена цибуля|порей/,'tsybulia'],[/яйця$|^Яйця/,'yaitsia'],[/Оливки/,'olyvky'],[/В’ялені/,'vialeni'],[/Корнішони/,'kornishon'],[/артишоки/,'artyshok'],[/Біла квасоля|^Нут|Хумус/,'kvasolia'],[/мигдаль|Мигдал/,'myhdal'],[/Кеш|фундук/,'keshiu'],[/смажена цибуля|Карамелізована/,'friz'],[/^Свіжий кріп|^Кріп/,'krip'],[/озмарин|Чебрець|Прованські/,'rozmaryn'],[/Кисломолочний|^Вершковий сир/,'syrok'],[/Банан/,'banan'],[/груша|Груша/,'hrusha'],[/Яблук|яблук/,'yabluko'],[/ишня/,'vyshnia'],[/Малина/,'malyna'],[/^Виноград( |$)|виноград$/,'vynohrad'],[/Чорнослив/,'chornoslyv'],[/Курага/,'kuraha'],[/Ківі/,'kivi'],[/Айва/,'aiva'],[/Родзинки/,'rodzynky'],[/^Тертий імбир|^Свіжий імбир/,'imbyr'],[/Вівсяне/,'vivsiane'],[/бісквіт|Савоярді|Лимонний кекс|Грінки/,'biskvit'],[/Медові коржі|Київський/,'medovi'],[/брауні/,'brauni'],[/Безе/,'beze'],[/шоколад/,'shokolad'],[/Халва/,'halva'],[/маршмелоу/,'marshmelou'],[/мармелад|льодяник/,'marmelad'],[/Кокосова|Фісташки/,'kokos'],[/Кориця/,'korytsia'],[/бадьяну|Кардамон/,'badian'],[/Гранола/,'bulhur'],[/Мускатний/,'perets'],[/Ванільний цукор|Цукровий обідок/,'bile'],[/шипшина/,'yahody'],[/шпинатний/,'pesto'],[/Кавова нотка/,'balzam'],[/Ваніль і/,'bazylik'],[/Авокадо/,'avokado'],[/оцарела/,'motsarela'],[/арбуз/,'harbuz'],[/Лосось гарячого/,'kopch'],[/осос/,'losos'],[/Зерна граната/,'hranat'],[/Мандарин|Апельсин|апельсина$/,'apelsyn'],[/Волоськ/,'horih'],[/Рукола|етрушк|Мікрозелень|Листя салату/,'rukola'],[/чері|Чері/,'cheri'],[/^Базилікова|песто/,'pesto'],[/базилік$|^Свіжа м’ята|Меліса|^Шпинат/,'bazylik'],[/Чорний кунжут|^Мак$/,'kunzhutch'],[/Кунжут|Кедрові/,'kunzhut'],[/Полуниця/,'polunytsia'],[/^Лайм/,'laim'],[/^Лимонно|^Лимонне масло/,'oliya'],[/^Лимон$|^Лимон[:,]|цедра/,'lymon'],[/Журавлина|Калина/,'yahody'],[/ікра/,'ikra'],[/горобина/,'horobyna'],[/буряк/,'buriak'],[/Манго|Хурма/,'manho'],[/нанас/,'ananas'],[/Твердий сир|Пармезан/,'syr'],[/Бринза/,'brynza'],[/артопля/,'kartoplia'],[/^Корінь/,'korin'],[/Буженина/,'buzhenyna'],[/Ростбіф/,'rostbif'],[/кукурудза/,'kukur'],[/Зелений горошок/,'horoshok'],[/^Рис$|Морська сіль/,'bile'],[/Булгур|Кіноа/,'bulhur'],[/Каперси/,'kapersy'],[/Рожевий перець/,'rozhevyi'],[/Духмяний/,'perets'],[/соняшнику/,'sonyah'],[/Зерниста гірчиця/,'hirch'],[/Медово-гірчична|Діжонська/,'med'],[/Бальзамічна|Соєво/,'balzam'],[/Цитрусова|Часникова олія|^Паприка/,'oranzh'],[/Сметан|Йогуртова|Вершковий соус|тартар|Згущене/,'vershky'],[/карамель|варення/,'karamel'],[/Яблучний сік/,'sik'],[/каркаде/,'karkade'],[/Виноградний сік/,'vynohr'],[/Чорний чай|Узвар/,'chai'],[/М’ятний чай|Зелений чай|Липовий/,'mtea'],[/Обліпих/,'oblipyha']];
+const photoOf=n=>PIC.find(x=>x[0].test(n))?.[1];
+// Баночки: частки ширини й висоти, де на фото етикетка [ліворуч, угорі, ширина, висота]
+const LAB=[[.2,.5,.62,.28],[.16,.51,.67,.28],[.14,.5,.59,.26],[.2,.55,.6,.29],[.16,.54,.64,.29],[.18,.56,.58,.24],[.15,.52,.72,.27],[.14,.53,.72,.27],[.155,.53,.71,.27],[.155,.52,.71,.25],[.165,.52,.7,.27],[.14,.515,.74,.28]];
+const ORDER={base:[8,6,7,4,5,1,0,2,3],e:[9,6,7,8,10,11,0,1,2,3,4,5],s:[6,7,8,9,10,11,4,5,0,1,2,3],sauce:[0,1,2,3,4,5],fin:[0,1,2,3,4,5]};
+// Як продукт виглядає в мисці: рідина, гірка зерен або шматочки. Немає фото — сиплемо те, що видно в самій баночці
+const LIQ=/^(med|oliya|balzam|pesto|oranzh|vershky|karamel|sik|karkade|vynohr|chai|mtea)$/, GRAIN=/^(kunzhut|kunzhutch|kukur|horoshok|bile|bulhur|kapersy|rozhevyi|perets|sonyah|hirch)$/;
+const HEAP=['h0','h0','h2','h4','h4','h4','h6','h7','h8','h9','h7','h6'];
+const food=(k,i,s)=>{const p=k==='e'||k==='s'?chef(s)[k+i].p:DISH[s.dish||'salat'][k][i],f=photoOf(p[0]);return !f?{n:HEAP[jarOf(k,i)],heap:1}:LIQ.test(f)?{liq:p[2]}:GRAIN.test(f)?{n:'g-'+f,heap:1}:{n:f}};
+// Що лягає на дошку: до трьох обраних продуктів, які справді ріжуть. Якщо таких немає — зелень або апельсин для подачі
+const toCut=s=>{const l=[...(s.base!=null?[['base',s.base]]:[]),...s.e.map(i=>['e',i]),...s.s.map(i=>['s',i])].map(x=>food(...x,s)).filter(x=>x.n&&!x.heap&&!NOCUT.test(x.n)).map(x=>x.n);return l.length?[...new Set(l)].slice(0,3):[['desert','napii'].includes(s.dish)?'apelsyn':'bazylik']};
+const NOCUT=/^(hranat|ikra|yahody|horobyna|oblipyha|kvasolia|myhdal|keshiu|rodzynky|vyshnia|malyna|kokos|badian|korytsia|syrok|krevetky|marshmelou|friz|shproty|tunets)$/;
+// Посуд під страву: фото, центр і скільки місця всередині
+const VES={miska:['myska',1165,455,250,1,1],kastr:['kastrulia',1187,445,250,1,1],deko:['deko',1168,465,250,.74,1.28],forma:['forma',1186,437,265,1,1]};
+const vesOf=s=>s.dish==='napii'?'kastr':s.dish==='myaso'||s.dish==='ryba'?'deko':s.dish==='pyrih'?'forma':'miska';
+const INTO={miska:'У миску',kastr:'У каструлю',deko:'У деко',forma:'У форму'}, POUR={miska:'Зсипати в миску',kastr:'Зсипати в каструлю',deko:'Викласти в деко',forma:'Викласти у форму'};
+const CHOPS=5;
+const jarOf=(k,i)=>{const j=ORDER[k].indexOf(i);return k==='s'?(j+6)%12:k==='sauce'?j+6:j};
+
+/* ============ СЛОВА ============ */
+// [слово, для назви страви, правило кухні]
+const OUT=[
+ ['Поспіх','без поспіху','Відміряйте й поріжте все наперед. Коли продукти вже в мисочках, поспішати нікуди.'],
+ ['Зайві переживання','без зайвих переживань','Приготуйте страву один раз до свята, хоча б пів порції. На Новий рік руки вже знатимуть, що робити.'],
+ ['Втома','без утоми','Розділіть роботу на два дні: напередодні сходіть по продукти й перемийте все потрібне.'],
+ ['Надмірний контроль','без контролю','Віддайте комусь із рідних одну справу на кухні й не переробляйте за ними.'],
+ ['Невпевненість','без сумнівів','Солі й цукру кладіть трохи менше, ніж хочеться. Готове завжди можна довести до смаку.'],
+ ['«Себе — на потім»','для себе, а не на потім','Перша порція належить кухареві. Сядьте й скуштуйте спокійно.'],
+ ['«Треба на вчора»','без дедлайнів','Поставте таймер на телефоні. Сьогодні лише йому можна вас підганяти.'],
+ ['Звіти серед ночі','без нічних звітів','Закінчіть на кухні до 20:00. Після цього працює тільки гірлянда.'],
+ ['Наради без кінця','без нарад','Меню вирішує один шеф, і це ви. Голосування не проводимо.'],
+ ['Чужі очікування','без чужих очікувань','Не любите якийсь продукт? Сміливо замініть. Це ваш стіл.'],
+ ['Паперова тяганина','без паперів','Рецепт достатньо зберегти в телефоні. Роздруковувати у двох примірниках не треба.'],
+ ['Порівняння з іншими','без порівнянь','Не шукайте в інтернеті, як це виглядає в інших. Ваша страва гарна вже тому, що ваша.'],
+ ['Безсонні ночі','без безсоння','Готуйте вдень, а ввечері просто відпочивайте. Сон важливіший за ще один салат.'],
+ ['Стрічка новин до ранку','без стрічки новин','Поки готуєте, залиште в телефоні тільки сповіщення про тривогу. Решта новин зачекає.'],
+ ['Життя за графіком світла','зі світлом у домі','Духовку плануйте на години зі світлом, а нарізку зробіть заздалегідь і тримайте в холоді.'],
+ ['Провина за радість','без провини за радість','Дозвольте собі це свято. Радіти — теж спосіб триматися.'],
+ ['Раптова перевірка','без раптових перевірок','Без потреби кришку й духовку не відчиняйте. Раптові перевірки ще жодній страві не допомогли.'],
+ ['Ще одна електронна форма','без зайвих форм','Не питайте всіх, що готувати. Опитування закрито, відповіді більше не приймаються.'],
+ ['Таблиця на 48 колонок','без таблиць на 48 колонок','Список покупок має вміститися на одному папірці. Без формул і зведених таблиць.'],
+ ['Сьома «остаточна» версія','з першого разу','Рецепт можна змінювати скільки завгодно, але зупиніться на першій вдалій версії.'],
+ ['«Переробіть, будь ласка»','без переробок','Якщо щось підгоріло чи розвалилося, назвіть це авторською подачею. Переробляти не треба.'],
+ ['«Я все зроблю сама»','у чотири руки','Одну справу на кухні обов’язково віддайте комусь іншому. Навіть якщо зробить не так, як ви.'],
+ ['«Відпочину після звіту»','з відпочинком без звітів','Поки страва готується, сядьте. Не «потім», а саме зараз.'],
+ ['«Це лише п’ять хвилин»','за п’ять хвилин до дива','До часу в рецепті додайте ще двадцять хвилин. На кухні «п’ять хвилин» теж не буває.'],
+ ['«А можна ще табличку?»','без зайвих табличок','Гостей і порції порахуйте на пальцях. Табличка не потрібна.']];
+// [ключ фото, слово, колір, побажання, початки назв]
+const BASE=[
+ ['stabilnist','Стабільність','#f2c063','Нехай 2027 рік стоїть на міцному: на людях і справах, які не підводять.',['Тихий берег','Надійне плече','Міцний ґрунт','Упевнений крок']],
+ ['harmoniia','Гармонія','#f08fa6','Нехай у 2027 році вистачає місця і роботі, і дому, і тиші між ними.',['Золота середина','Чарівна рівновага','Тиха мелодія','Зимова соната']],
+ ['mozhlyvosti','Нові можливості','#8fcf9a','Нехай 2027 рік відчиняє двері, у які ви давно хотіли постукати.',['Відчинені двері','Попутний вітер','Чистий аркуш','Перша сніжинка']],
+ ['dostatok','Достаток','#e58a4e','Нехай у 2027 році всього буде вдосталь: тепла, сил, часу і смачного на столі.',['Повна чаша','Щедрий вечір','Велика гостина','Золота скриня']],
+ ['spokii','Душевний спокій','#a9b8ea','Нехай у 2027 році буде багато вечорів, коли можна нікуди не поспішати.',['Тихий сніг','Глибокий видих','Лінива неділя','Вечір удома']],
+ ['zatyshok','Тепло й затишок','#ff9d7a','Нехай у 2027 році поруч завжди буде світло й тепло ваших людей.',['Світло у вікні','Теплий плед','Родинне коло','Казка біля печі']],
+ ['myr','Мир','#cfe6ff','Нехай 2027 рік принесе мир: у країну, у дім і в серце.',['Тихе небо','Мирний ранок','Ясний світанок','Білий голуб']],
+ ['nadiia','Надія','#b9e07a','Нехай у 2027 році надія справджується: крок за кроком, день за днем.',['Перший промінь','Весна на порозі','Ранкова зоря','Незгасний вогник']],
+ ['peremoha','Перемога','#ffd400','Нехай 2027 рік стане роком нашої Перемоги. Слава Україні!',['Свято Перемоги','Переможна весна','Синьо-жовтий світанок','Наш великий день']]];
+const E=[['Терпіння','#e2a3c4','із щіпкою терпіння'],['Міцна команда','#d3a373','на міцну команду'],['Мінімум стресу','#a9d6b8','з мінімумом стресу'],['Здоровий сон','#b3b6ec','після доброго сну'],['Підтримка','#ffb98a','з надійною підтримкою'],['Вільний час','#cfe08a','і море вільного часу'],['Незламність','#e8735a','з незламним характером'],['Світло','#ffe45c','зі світлом у кожному вікні'],['Тихі ночі','#8f9be0','після тихої ночі'],['Віра в ЗСУ','#9db07a','з вірою в ЗСУ'],['Кава, поки гаряча','#b98a5c','з гарячою кавою'],['Премія','#f2cf4a','з премією']];
+const L=[['Яскраві емоції','#f26d6d','в яскравих емоціях'],['Приємні несподіванки','#ffb057','із приємною несподіванкою'],['Щоденні радощі','#ffd766','з маленькими радощами'],['Подорожі','#7fd0d8','з вітром подорожей'],['Любов','#ff7f9f','з любов’ю'],['Мрії','#d3a8ee','на крилах мрії'],['Рідні поруч','#ffa08a','у колі найрідніших'],['Рідний край','#e6c27a','з теплом рідного краю'],['Добрі новини','#9fdc8c','з добрими новинами'],['Перевірка без зауважень','#8fd0b0','без жодного зауваження'],['Відпустка без дзвінків','#74c7e0','з відпусткою без дзвінків'],['Баланс, що зійшовся','#c9b0e6','з ідеальним балансом']];
+const SAUCE=[['Оптимізм','#ffc83d','із присмаком оптимізму'],['Легкість','#bfe3a8','з ноткою легкості'],['Рішучість','#d86a5a','з дрібкою рішучості'],['Гумор','#ff9d3c','з перчинкою гумору'],['Ніжність','#ffc4d2','з краплею ніжності'],['Натхнення','#8fc7a0','з подихом натхнення']];
+const FINW=[['Вдячність','#e9d28a','із вдячністю'],['Дитячий захват','#ff8fb3','з дитячим захватом'],['Віра в себе','#f28a5a','з вірою в себе'],['Тиша','#c9d3ea','у цілковитій тиші'],['Удача','#a5cf6e','на удачу'],['Диво','#ffe08a','зі щіпкою дива']];
+
+/* ============ СТРАВИ ============
+   Кожен запис: [продукт, кількість, колір, чому саме він, як готувати]; у base ще час.
+   Порядок у base / e / s / sauce / fin такий самий, як слова в BASE / E / L / SAUCE / FINW.
+   P — черговість кроків: основа 20, mix 30, приправа 40, end 60, прикраса 70               */
+const FIN=[
+[
+ ["Мікрозелень","жменя","#6fae4a","проста зелень, що каже «дякую»","Прикрасьте страву мікрозеленню."],
+ ["Зірочки з моркви","1 варена морква","#ff8a1f","зірки можна їсти, перевірено","Наріжте варену моркву кружальцями, виріжте зірочки й розкладіть зверху."],
+ ["Рожевий перець","1 ч. л.","#f0718c","не боїться бути помітним","Злегка роздавіть горошини й посипте страву."],
+ ["Кунжут","1 ст. л.","#f4e6c4","сиплеться нечутно, як сніг","Підсушіть кунжут 2 хвилини на сухій пательні й посипте страву."],
+ ["Листя петрушки","5 гілочок","#4f8f45","шукайте листочок на щастя","Оберіть найгарніші листочки петрушки й розкладіть зверху."],
+ ["Розмаринова ялинка","2 гілочки","#2f6b4a","маленьке свято посеред тарілки","Поставте гілочки розмарину сторч, як ялинки. Це прикраса, її не їдять."]],
+[
+ ["Мигдальні пластівці","2 ст. л.","#efd3a0","тоненькі «дякую» за кожен день","Підсушіть мигдаль 2 хвилини й посипте келихи."],
+ ["Маленькі маршмелоу","жменя","#ffd3e0","дорослим теж можна","Розкладіть маршмелоу зверху."],
+ ["Морська сіль","дрібка","#ffffff","наважитися й не пошкодувати","Киньте на кожен келих кілька кристаликів солі."],
+ ["Кокосова стружка","2 ст. л.","#fffdf6","перший сніг без жодного звуку","Посипте келихи кокосовою стружкою."],
+ ["Фісташки","2 ст. л.","#9dbb5c","розкрилася сама, отже, на щастя","Посічіть несолоні фісташки й посипте келихи."],
+ ["Розмарин у цукровому інеї","6 гілочок","#2f6b4a","зимовий ліс у келиху","Злегка змочіть розмарин водою, обсипте цукровою пудрою й поставте в келихи як ялинки."]],
+[
+ ["Цукровий обідок","2 ст. л. цукру","#fff6e6","солодкість ще до першого ковтка","Змочіть край склянок лимоном і вмочіть у цукор."],
+ ["Святковий льодяник","по 1 на склянку","#f0405e","у кожному директорі живе дитина","Повісьте льодяник на паличці на край склянки."],
+ ["Гілочка розмарину","по 1 на склянку","#2f6b4a","тримається рівно за будь-якої погоди","Поставте в кожну склянку гілочку розмарину."],
+ ["Сушене кружальце апельсина","по 1 на склянку","#f28a2a","просто гріє око й мовчить","Покладіть у кожну склянку сушене кружальце апельсина."],
+ ["Зірочки бадьяну","4 шт.","#8a4a2a","знайдеш цілу, загадуй бажання","Покладіть по зірочці бадьяну в глечик перед подачею."],
+ ["Зірочки з яблука","1 яблуко","#ffe08a","розріжте впоперек, і зірка всередині","Наріжте яблуко тонко впоперек, щоб було видно зірочку, і пустіть кружальця плавати зверху."]]];
+const DISH={
+buter:{t:"Бутерброди",n:"Бутерброди",sub:"на хрусткому хлібі",yield:"12 штук",P:{"E":[35,35,35,35,35,35,35,35,35,35,35,35],"S":[35,35,35,35,35,35,35,35,35,35,35,35],"s":25},fin:FIN[0],
+ common:[["Багет або житній хліб","12 скибок"],["Вершковий сир","150 г"],["Олія","2 ст. л."]],
+ mix:"Збризніть скибки хліба олією й підсушіть у духовці за 200 °C 6–8 хвилин. Остудіть і змастіть вершковим сиром.",
+ end:"Зберіть бутерброди за 20 хвилин до подачі: спершу основа, потім усі додатки. Високі заколіть шпажками.",
+ base:[
+  ["Буженина","200 г","#d99a7d","на такій основі тримається будь-яке свято","Наріжте буженину тонкими скибками.","25 хв"],
+  ["Слабосолоний лосось","200 г","#ff9b7d","ніжне й солоне порівну","Наріжте лосось тонкими скибками.","25 хв"],
+  ["Авокадо","2 стиглі шт.","#a9c95c","колись було дивиною, тепер улюблене","Розімніть м’якоть авокадо виделкою з 1 ст. л. лимонного соку й дрібкою солі.","25 хв"],
+  ["Ростбіф","200 г","#a34a45","по-царськи, хоч і на хлібі","Наріжте готовий ростбіф якнайтонше й складіть хвильками.","25 хв"],
+  ["Яйця","5 шт.","#ffe59a","просте, знайоме, заспокоює","Варіть яйця 9 хвилин після закипання, остудіть, розімніть виделкою й посоліть.","35 хв"],
+  ["Шпроти","1 банка","#b08a3c","без них Новий рік не прийде","Викладіть шпроти на паперовий рушник, щоб стекла олія.","20 хв"],
+  ["Бринза","200 г","#fffdf5","біла, як святкова скатертина","Наріжте бринзу тонкими скибочками.","25 хв"],
+  ["Хумус","200 г","#e3c88f","велике починається з маленької горошини","Візьміть готовий хумус і розмішайте з 1 ч. л. олії.","20 хв"],
+  ["Червона ікра","120 г","#ff5a2a","для найбільшого свята","Тримайте ікру в холоді до останньої миті, викладайте чистою ложкою.","20 хв"]],
+ e:[
+  ["Маринована червона цибуля","1 шт.","#c9447f","гострота минає, якщо дати їй час","Наріжте цибулю тонкими півкільцями, залийте 3 ст. л. оцту 9 % і 100 мл окропу, додайте дрібку солі й цукру. Через 20 хвилин відцідіть."],
+  ["Твердий сир","80 г","#ffd45c","скибка до скибки","Наріжте сир тоненькими пластинками."],
+  ["Свіжий огірок","1 шт.","#8ccf7a","прохолодний за вдачею","Наріжте огірок навскіс тонкими скибками."],
+  ["Листя салату","12 листочків","#7dbb52","м’яка постіль для всього смачного","Промийте й добре обсушіть листя, щоб хліб не розмок."],
+  ["Запечений солодкий перець","1 шт.","#e5452b","завжди поруч і завжди доречний","Запечіть перець за 200 °C 20 хвилин, зніміть шкірку й наріжте смужками."],
+  ["Корнішони","6 шт.","#7fa03e","хрумкають неквапно","Наріжте корнішони вздовж тонкими пластинками."],
+  ["Волоські горіхи","40 г","#a8703a","міцна шкаралупа, добре серце","Підсушіть горіхи на сухій пательні 4 хвилини й посічіть."],
+  ["Солодка кукурудза","4 ст. л.","#ffd23f","жовті вогники у вікнах","Відцідіть кукурудзу й обсушіть рушником."],
+  ["Чорний кунжут","1 ст. л.","#3b3346","нічне небо, у якому лише зорі","Підсушіть чорний кунжут 1 хвилину на сухій пательні."],
+  ["Рукола","жменя","#5f9e45","зелена, стійка, з характером","Промийте руколу й добре обсушіть."],
+  ["Хрумка смажена цибуля","3 ст. л.","#c98a45","устигли, поки хрумтить","Візьміть готову смажену цибулю. Посипайте перед самою подачею, щоб хрумтіла."],
+  ["Пармезан","40 г","#f3dc92","небагато, а як приємно","Наріжте пармезан тонкими пластівцями."]],
+ s:[
+  ["Помідори чері","6 шт.","#e8352e","маленькі спалахи кольору","Наріжте чері кружальцями."],
+  ["Зерна граната","3 ст. л.","#c4123f","лускають, коли не чекаєш","Вийміть зерна граната й обсушіть рушником."],
+  ["Перепелині яйця","6 шт.","#fff0c0","малі, а свято роблять","Варіть яйця 5 хвилин після закипання, остудіть і розріжте навпіл."],
+  ["Оливки","12 шт.","#5f6a2c","вечірка десь біля моря","Наріжте оливки кружальцями."],
+  ["В’ялені томати","40 г","#b32a22","увібрали все літнє сонце","Наріжте томати тонкими смужками."],
+  ["Редис","5 шт.","#ee6a92","рожеві кружальця, легкі, як думка","Наріжте редис прозорими кружальцями."],
+  ["Мінімоцарела","12 кульок","#fffef8","тягнеться назустріч","Обсушіть кульки моцарели й розріжте навпіл."],
+  ["Насіння соняшнику","3 ст. л.","#b9a27a","соняхи рідного краю","Підсушіть насіння 3 хвилини на сухій пательні."],
+  ["Зелена цибуля","4 пера","#6dbb4a","свіжа й дзвінка, як добра звістка","Наріжте цибулю тонкими кільцями."],
+  ["Каперси","1 ст. л.","#6f7f3a","шукали, до чого причепитися, і не знайшли","Відцідіть каперси й обсушіть рушником."],
+  ["Мариновані артишоки","80 г","#b5b86a","поза зоною досяжності","Відцідіть артишоки й наріжте часточками."],
+  ["Морква по-корейськи","60 г","#f57f22","смужка до смужки, копійка до копійки","Злегка відіжміть моркву, щоб хліб не розмок."]],
+ sauce:[
+  ["Лимонна цедра","1/2 лимона","#ffd93d","сонце, натерте на тертці","Натріть цедру половини лимона й вмішайте у вершковий сир."],
+  ["Свіжий кріп","1/2 пучка","#6fae4a","і дихається вільніше","Посічіть кріп і вмішайте у вершковий сир."],
+  ["Зерниста гірчиця","1 ч. л.","#c99a2c","каже прямо","Вмішайте гірчицю у вершковий сир."],
+  ["Столовий хрін","1 ч. л.","#f3ead0","спершу сльози, а потім сміх","Вмішайте хрін у вершковий сир."],
+  ["Запечений часник","1 головка","#f2dfb4","навіть часник стає ніжним у теплі","Запечіть головку часнику у фользі за 200 °C 35 хвилин, видавіть м’якоть і вмішайте у вершковий сир."],
+  ["Свіжий базилік","8 листків","#4f8f45","один листок, і вже натюрморт","Посічіть базилік і вмішайте у вершковий сир."]]},
+zakuska:{t:"Закуски",n:"Тарталетки",sub:"тарталетки з начинкою",yield:"16 тарталеток",P:{"E":[65,45,45,45,45,45,45,45,65,65,65,45],"S":[65,65,65,65,45,65,45,65,65,45,45,65]},fin:FIN[0],
+ common:[["Готові тарталетки","16 шт."],["Вершковий сир","200 г"],["Сіль, чорний перець","за смаком"]],
+ mix:"Змішайте вершковий сир з основою до однорідної начинки, посоліть і поперчіть.",
+ end:"Наповніть тарталетки не раніше ніж за 30 хвилин до подачі, щоб тісто лишилося хрустким.",
+ base:[
+  ["Куряче філе","300 г","#f0d3a6","знайоме, надійне, ніколи не підводить","Залийте філе холодною водою, доведіть до кипіння, посоліть і варіть 20 хвилин на малому вогні. Остудіть у бульйоні й наріжте дрібними кубиками.","50 хв"],
+  ["Слабосолоний лосось","200 г","#ff9b7d","ніжне й солоне в ідеальній рівновазі","Наріжте лосось тонкими смужками. Чотири смужки відкладіть для прикраси, решту наріжте кубиками.","25 хв"],
+  ["Авокадо","2 стиглі шт.","#a9c95c","колись було екзотикою, а тепер своє","Розімніть м’якоть авокадо виделкою з 1 ст. л. лимонного соку, щоб не потемніла.","25 хв"],
+  ["Печериці","400 г","#c79a6b","ростуть щедро, коли для них є умови","Дрібно наріжте гриби й смажте на 2 ст. л. олії 10–12 хвилин, доки випарується вся рідина. Остудіть.","40 хв"],
+  ["Консервований тунець","2 банки","#d9b7a0","відкрив банку, і видихнув","Злийте рідину й розімніть тунець виделкою.","20 хв"],
+  ["Копчена курка","250 г","#c9823f","пахне домом і димком","Зніміть шкірку й наріжте курку дрібними кубиками.","20 хв"],
+  ["Бринза","200 г","#fffdf5","біла, як святкова скатертина","Розімніть бринзу виделкою. Солити начинку потім не треба.","20 хв"],
+  ["Креветки","300 г","#ff9a76","рожеві, як небо перед світанком","Варіть очищені креветки 2–3 хвилини в підсоленому окропі, остудіть. Кілька відкладіть для прикраси, решту посічіть.","25 хв"],
+  ["Лосось гарячого копчення","200 г","#f0a050","золотавий, для найбільшого свята","Зніміть шкіру, вийміть кісточки й розберіть лосось виделкою.","20 хв"]],
+ e:[
+  ["Маринована червона цибуля","1 шт.","#c9447f","гострота минає, якщо дати їй час","Наріжте цибулю тонкими півкільцями, залийте 3 ст. л. оцту 9 % і 100 мл окропу, додайте по дрібці солі й цукру. Через 20 хвилин відцідіть і покладіть зверху на начинку."],
+  ["Волоські горіхи","50 г","#a8703a","поодинці тверді, разом тримають смак","Підсушіть горіхи на сухій пательні 4 хвилини, посічіть і вмішайте в начинку."],
+  ["Свіжий огірок","1 шт.","#8ccf7a","прохолодний і спокійний за вдачею","Наріжте огірок дрібними кубиками, промокніть рушником і вмішайте в начинку."],
+  ["Запечений солодкий перець","1 шт.","#e5452b","відпочив у духовці й став м’яким","Запечіть перець за 200 °C 20 хвилин, зніміть шкірку, наріжте кубиками й вмішайте в начинку."],
+  ["Твердий сир","80 г","#ffd45c","тримає начинку, як добрі колеги","Натріть сир на дрібній тертці й вмішайте в начинку."],
+  ["Корнішони","4 шт.","#7fa03e","дозрівають лише тоді, коли їх не чіпають","Дрібно посічіть корнішони, відіжміть і вмішайте в начинку."],
+  ["Смажений мигдаль","40 г","#c98f54","міцний горішок, його не розкусити","Підсушіть мигдаль 5 хвилин на сухій пательні, посічіть і вмішайте в начинку."],
+  ["Солодка кукурудза","100 г","#ffd23f","жменя світла для кожної тарталетки","Відцідіть кукурудзу й вмішайте в начинку."],
+  ["Чорний кунжут","1 ст. л.","#3b3346","нічне небо, у якому лише зорі","Посипте тарталетки чорним кунжутом."],
+  ["Рукола","жменя","#5f9e45","зелена, стійка, з характером","Викладіть по листочку руколи на кожну тарталетку."],
+  ["Хрумка смажена цибуля","3 ст. л.","#c98a45","устигли, поки хрумтить","Посипте тарталетки готовою смаженою цибулею перед самою подачею."],
+  ["Пармезан","40 г","#f3dc92","небагато, а як приємно","Натріть пармезан і вмішайте в начинку."]],
+ s:[
+  ["Помідори чері","8 шт.","#e8352e","маленькі спалахи кольору","Розріжте чері навпіл і покладіть по половинці на кожну тарталетку."],
+  ["Зерна граната","4 ст. л.","#c4123f","лускають саме тоді, коли не чекаєш","Посипте тарталетки зернами граната перед самою подачею."],
+  ["Перепелині яйця","8 шт.","#fff0c0","малі, а свято роблять","Варіть яйця 5 хвилин після закипання, остудіть, розріжте навпіл і покладіть по половинці зверху."],
+  ["Оливки","12 шт.","#5f6a2c","смак моря, до якого ще поїдемо","Наріжте оливки кружальцями й викладіть зверху."],
+  ["В’ялені томати","40 г","#b32a22","увібрали все літнє сонце","Наріжте томати смужками й вмішайте в начинку."],
+  ["Кедрові горішки","2 ст. л.","#ecd09a","дрібні, але з них виростають кедри","Підсушіть горішки на сухій пательні 2 хвилини й посипте тарталетки."],
+  ["Моцарела","100 г","#fffef8","коли обіймаються, то довго","Наріжте моцарелу дрібними кубиками, обсушіть і вмішайте в начинку."],
+  ["Насіння соняшнику","3 ст. л.","#b9a27a","соняхи рідного краю","Підсушіть насіння 3 хвилини на сухій пательні й посипте тарталетки."],
+  ["Зелена цибуля","4 пера","#6dbb4a","свіжа й дзвінка, як добра звістка","Посипте тарталетки тонко нарізаною цибулею."],
+  ["Каперси","1 ст. л.","#6f7f3a","шукали, до чого причепитися, і не знайшли","Відцідіть каперси, посічіть і вмішайте в начинку."],
+  ["Мариновані артишоки","80 г","#b5b86a","поза зоною досяжності","Відцідіть артишоки, дрібно наріжте й вмішайте в начинку."],
+  ["Морква по-корейськи","60 г","#f57f22","смужка до смужки, копійка до копійки","Злегка відіжміть моркву й викладіть по дрібці зверху."]],
+ sauce:[
+  ["Лимон: цедра й сік","1/2 шт.","#ffd93d","навіть кисле вміє бути сонячним","Додайте в начинку цедру половини лимона й 1 ч. л. соку."],
+  ["Свіжий кріп","1 пучок","#6fae4a","пів жмені зелені, і дихається вільніше","Дрібно посічіть кріп і вмішайте в начинку."],
+  ["Зерниста гірчиця","1 ч. л.","#c99a2c","трохи характеру нікому не зашкодить","Вмішайте гірчицю в начинку."],
+  ["Столовий хрін","1 ч. л.","#f3ead0","спершу сльози, а потім сміх","Вмішайте хрін у начинку."],
+  ["Сметана","2 ст. л.","#fffaf0","пом’якшує будь-яку розмову","Вмішайте сметану в начинку, щоб стала ніжнішою."],
+  ["Базиліковий песто","1 ст. л.","#5c8f3a","зелений спалах ідеї","Вмішайте песто в начинку."]]},
+salat:{t:"Салати",n:"Салат",sub:"листя, щось ситне й заправка",yield:"6 порцій",P:{"E":[35,35,35,35,35,35,35,35,35,35,60.5,35],"S":[35,35,35,35,35,35,35,35,35,35,35,35],"s":50},fin:FIN[0],
+ common:[["Мікс салатного листя або рукола","150 г"],["Фета або бринза","100 г"],["Сіль, чорний перець","за смаком"]],
+ mix:"Викладіть листя на широке блюдо, зверху розподіліть основу й розкришіть сир.",
+ end:"Полийте салат заправкою за 5 хвилин до подачі й перемішайте вже за столом.",
+ base:[
+  ["Куряче філе","500 г","#f0d3a6","основа, на яку можна покластися","Натріть філе сіллю, перцем і 1 ст. л. олії. Запікайте за 190 °C 25 хвилин, доки сік стане прозорим. Дайте відпочити 10 хвилин і наріжте скибками.","50 хв"],
+  ["Запечений буряк","500 г","#a3164f","солодкий і земний водночас","Загорніть буряк у фольгу й печіть за 200 °C близько години, доки легко проколеться ножем. Остудіть, почистьте й наріжте часточками.","1 год 25 хв"],
+  ["Очищені креветки","400 г","#ff9a76","іноді варто запливти далі, ніж звично","Обсушіть розморожені сирі креветки й обсмажте на 2 ст. л. олії по 2 хвилини з кожного боку, доки стануть рожевими.","25 хв"],
+  ["Яловичий стейк","500 г","#8f3f35","щедро, ситно, по-святковому","Обсмажте стейк на розпеченій пательні по 4 хвилини з кожного боку, потім доведіть у духовці за 180 °C ще 6–8 хвилин. Дайте відпочити 10 хвилин і наріжте тонко впоперек волокон.","45 хв"],
+  ["Консервований тунець","2 банки","#d9b7a0","тихий, як глибока вода","Злийте рідину й розберіть тунець на великі шматочки.","20 хв"],
+  ["Булгур","200 г","#d8b36a","тепла крупа, що зігріває з першої ложки","Залийте булгур 400 мл окропу, посоліть і варіть на малому вогні 12 хвилин. Накрийте й дайте постояти 10 хвилин.","35 хв"],
+  ["Біла квасоля","1 банка (400 г)","#f6ecd8","проста їжа мирного дня","Промийте квасолю, обсушіть, змішайте з 1 ст. л. олії та дрібкою солі.","20 хв"],
+  ["Кіноа","200 г","#e6d3a0","крихітне зерно, що неодмінно розкриється","Промийте кіноа, залийте 400 мл води, посоліть і варіть 15 хвилин. Накрийте на 5 хвилин і розпушіть виделкою.","30 хв"],
+  ["Качина грудка","2 шт. (600 г)","#b8653a","золота скоринка великого дня","Надріжте шкірку сіткою, посоліть. Покладіть шкіркою вниз на холодну пательню й смажте 8 хвилин на середньому вогні, переверніть на 2 хвилини. Доведіть у духовці за 180 °C 10–12 хвилин, до 74 °C усередині. Дайте відпочити 10 хвилин і наріжте.","45 хв"]],
+ e:[
+  ["Запечений гарбуз","300 г","#f39323","стає солодким лише тоді, коли його не кваплять","Наріжте гарбуз кубиками 2 см, збризніть олією й печіть за 200 °C 25 хвилин. Додайте в салат теплим."],
+  ["Волоські горіхи","60 г","#a8703a","міцні зв’язки, перевірені часом","Підсушіть горіхи на сухій пательні 4 хвилини, грубо поламайте й посипте салат."],
+  ["Авокадо","1 шт.","#a9c95c","м’яке й нікуди не поспішає","Наріжте авокадо скибками й збризніть лимонним соком."],
+  ["Свіжий огірок","2 шт.","#8ccf7a","свіжий, наче після восьми годин сну","Наріжте огірки півкружальцями."],
+  ["Нут","1 банка (240 г)","#dfb76c","ситна опора всього салату","Промийте нут, обсушіть і підрум’яньте на пательні з 1 ст. л. олії 5 хвилин."],
+  ["Маринована червона цибуля","1 шт.","#c9447f","робиться сама, поки ви відпочиваєте","Наріжте цибулю півкільцями, залийте 3 ст. л. оцту 9 % і 100 мл окропу, додайте дрібку солі й цукру. Через 20 хвилин відцідіть."],
+  ["Смажений мигдаль","50 г","#c98f54","витримав жар і став кращим","Підсушіть мигдаль 5 хвилин на сухій пательні й посипте салат."],
+  ["Солодка кукурудза","150 г","#ffd23f","сонце, яке не вимикають","Відцідіть кукурудзу й додайте в салат."],
+  ["Чорний кунжут","1 ст. л.","#3b3346","нічне небо, у якому лише зорі","Посипте салат чорним кунжутом."],
+  ["Броколі","200 г","#5f9e45","міцна, зелена, тримає стрій","Варіть суцвіття 2 хвилини, обдайте холодною водою, обсушіть і додайте в салат."],
+  ["Грінки","2 жмені","#d9a25a","устигли, поки хрумтять","Підсушіть кубики хліба на пательні з 1 ст. л. олії та посипте салат перед самою подачею."],
+  ["Пармезан","40 г","#f3dc92","небагато, а як приємно","Наріжте пармезан тонкими пластівцями й розкладіть по салату."]],
+ s:[
+  ["Зерна граната","1/2 плода","#c4123f","яскраві, соковиті, помітні здалеку","Щедро посипте салат зернами граната."],
+  ["Апельсин","1 шт.","#ff9a24","солодкий там, де чекали солоного","Зріжте з апельсина шкірку разом із білою частиною та виріжте часточки без плівок."],
+  ["Помідори чері","150 г","#e8352e","маленька радість на кожен день","Розріжте чері навпіл і розкладіть по блюду."],
+  ["Оливки","80 г","#5f6a2c","квиток до Середземного моря","Розріжте оливки навпіл і додайте в салат."],
+  ["Груша","1 шт.","#d8d36a","солодка й зовсім не вибаглива","Наріжте грушу тонкими скибками й збризніть лимонним соком."],
+  ["Виноград","150 г","#7d4a86","легкі кульки, які так і хочеться підкинути","Розріжте виноградини навпіл і вийміть кісточки."],
+  ["Яблуко","1 шт.","#cfd94e","розрізати й поділитися з рідними","Наріжте кисло-солодке яблуко тонкими скибками й збризніть лимонним соком."],
+  ["Насіння соняшнику","3 ст. л.","#b9a27a","соняхи рідного краю","Підсушіть насіння 3 хвилини на сухій пательні й посипте салат."],
+  ["Зелена цибуля","4 пера","#6dbb4a","свіжа й дзвінка, як добра звістка","Наріжте цибулю навскіс і додайте в салат."],
+  ["Каперси","1 ст. л.","#6f7f3a","шукали, до чого причепитися, і не знайшли","Відцідіть каперси й розсипте по салату."],
+  ["Манго","1 шт.","#ffb52e","телефон лишився на березі","Наріжте манго тонкими скибками й додайте в салат."],
+  ["Перепелині яйця","6 шт.","#fff0c0","по одному на порцію, усе зійшлося","Варіть яйця 5 хвилин після закипання, остудіть, розріжте навпіл і викладіть зверху."]],
+ sauce:[
+  ["Медово-гірчична заправка","олія, мед, гірчиця, лимон","#f1b62e","солодке перемагає гостре","Збийте 3 ст. л. олії, 1 ст. л. меду, 1 ст. л. діжонської гірчиці та 1 ст. л. лимонного соку."],
+  ["Лимонно-оливкова заправка","оливкова олія, лимон","#dfe27a","нічого зайвого","Збийте 4 ст. л. оливкової олії, 2 ст. л. лимонного соку й дрібку солі."],
+  ["Бальзамічна заправка","олія, бальзамічний оцет, мед","#6a2a2f","темна, густа, з характером","Збийте 3 ст. л. оливкової олії, 1,5 ст. л. бальзамічного оцту й 1 ч. л. меду."],
+  ["Цитрусова заправка з чилі","олія, 1/2 апельсина, чилі","#ff8a3c","жарт із перчинкою","Збийте 3 ст. л. олії, сік половини апельсина й дрібку чилі."],
+  ["Йогуртова заправка з кропом","150 г йогурту, кріп","#e6f2dc","обіймає кожен листочок","Змішайте йогурт із посіченим кропом, дрібкою солі та 1 ст. л. лимонного соку."],
+  ["Базилікова заправка","базилік, олія, лимон, часник","#4f8f45","аромат, від якого народжуються ідеї","Подрібніть блендером жменю базиліку, 4 ст. л. олії, 1 ст. л. лимонного соку й зубчик часнику."]]},
+myaso:{t:"М’ясо",n:"Печеня",sub:"печеня з духовки",yield:"6 порцій",P:{"E":[35.1,35.4,35.1,35.1,35.2,35.1,35.2,35.4,35.2,35.1,35.4,35.7],"S":[35.8,35.7,35.5,35.7,35.7,35.2,35.5,35.7,65,35.4,35.7,35.4],"s":50},fin:FIN[0],
+ common:[["Олія","3 ст. л."],["Лавровий лист","2 шт."],["Сіль","2 ч. л."],["Чорний мелений перець","1 ч. л."]],
+ mix:"",
+ end:"Перевірте готовність: у найтовстішому місці має бути щонайменше 75 °C, а сік — прозорим. Дайте м’ясу відпочити 10 хвилин і подавайте з соком із форми. Якщо овочів багато, печіть їх на окремому деку.",
+ base:[
+  ["Свинячий ошийок","1,2 кг","#c98263","перевірена класика, що вдається завжди","Натріть м’ясо сіллю, перцем та олією, покладіть у форму з лавровим листом і 100 мл води. Накрийте фольгою й печіть за 180 °C 1 годину, потім зніміть фольгу й печіть ще 40 хвилин.","2 год 20 хв"],
+  ["Курячі стегна","12 шт. (1,5 кг)","#e0a25a","хрустке й ніжне в одній страві","Обсушіть стегна, натріть сіллю, перцем та олією, викладіть у форму шкіркою догори з лавровим листом. Печіть за 190 °C 50 хвилин.","1 год 20 хв"],
+  ["Філе індички","1,2 кг","#e6bd92","час спробувати щось легше за звичне","Натріть індичку сіллю, перцем та олією, покладіть у форму з лавровим листом і 150 мл води. Накрийте фольгою й печіть за 180 °C 40 хвилин, потім без фольги ще 30 хвилин.","1 год 40 хв"],
+  ["Качині ніжки","6 шт.","#a85a35","страва, коли в домі всього вдосталь","Проколіть шкірку виделкою, натріть ніжки сіллю та перцем, викладіть у форму з лавровим листом. Печіть за 170 °C 1 годину 45 хвилин, зайвий жир зливайте. Олія знадобиться лише для додатків.","2 год 15 хв"],
+  ["Яловича лопатка","1,2 кг","#8f4a38","томиться тихо, без жодного поспіху","Натріть м’ясо сіллю, перцем та олією, покладіть у форму з лавровим листом і 300 мл води. Щільно накрийте фольгою й томіть за 160 °C 2 години 30 хвилин.","3 год"],
+  ["Свинячі реберця","1,5 кг","#b5653a","їдять руками, сміються вголос","Натріть реберця сіллю, перцем та олією, покладіть у форму з лавровим листом і 100 мл води. Печіть за 170 °C під фольгою 1 годину 20 хвилин, потім без фольги 30 хвилин.","2 год 15 хв"],
+  ["Кролик, порційними шматками","1,5 кг","#e3b795","лагідне м’ясо для тихої вечері","Натріть м’ясо сіллю, перцем та олією, покладіть у форму з лавровим листом і 200 мл води. Печіть за 180 °C під фольгою 1 годину, потім без фольги 25 хвилин.","2 год"],
+  ["Свиняча корейка","1,2 кг","#cf8d6c","для вечері, на яку чекають усі","Натріть корейку сіллю, перцем та олією, покладіть у форму з лавровим листом і 150 мл води. Печіть за 180 °C під фольгою 50 хвилин, потім без фольги 30 хвилин.","1 год 55 хв"],
+  ["Качка","1 тушка (2,2 кг)","#c9702a","золота, на найбільше свято","Обсушіть качку, проколіть шкірку на грудці й стегнах, натріть сіллю та перцем, усередину покладіть лавровий лист. Печіть за 180 °C 2 години 15 хвилин, кожні пів години поливайте жиром, зайвий зливайте.","2 год 45 хв"]],
+ e:[
+  ["Печена цибуля","6 малих шт.","#d8a0b0","на повільному вогні гірке стає солодким","Почистьте цибулини, змастіть олією та покладіть у форму за 45 хвилин до готовності м’яса."],
+  ["Печериці","400 г","#c79a6b","завжди тримаються гуртом","Розріжте гриби навпіл, змастіть олією та додайте у форму за 30 хвилин до готовності."],
+  ["Картопля","1 кг","#f0cf6d","найспокійніший гарнір у світі","Наріжте картоплю часточками 2–3 см, посоліть, змастіть олією та додайте у форму за 45 хвилин до готовності м’яса."],
+  ["Морква","4 шт.","#f28a2a","солодка, коли добре відпочила в теплі","Наріжте моркву великими брусками, змастіть олією та додайте у форму за 45 хвилин до готовності м’яса."],
+  ["Гарбуз","400 г","#f39323","велике тепле плече","Наріжте гарбуз кубиками 3 см, змастіть олією та додайте у форму за 40 хвилин до готовності."],
+  ["Корінь селери","300 г","#e8dfb8","до нього завжди бракувало часу, а дарма","Почистьте корінь, наріжте кубиками 2 см, змастіть олією та додайте у форму за 45 хвилин до готовності м’яса."],
+  ["Часник головками","2 головки","#f2dfb4","пройшов крізь вогонь і лишився собою","Зріжте верхівки головок, змастіть олією та покладіть у форму за 40 хвилин до готовності."],
+  ["Жовтий солодкий перець","2 шт.","#ffcf2e","світиться навіть у сутінках","Наріжте перець широкими смужками та додайте у форму за 30 хвилин до готовності."],
+  ["Баклажан","1 шт.","#5a3a6e","колір глибокої спокійної ночі","Наріжте баклажан кубиками 3 см, змастіть олією та додайте у форму за 40 хвилин до готовності."],
+  ["Корінь пастернаку","2 шт.","#ecdcae","міцно тримається своєї землі","Наріжте пастернак брусками, змастіть олією та додайте у форму за 45 хвилин до готовності м’яса."],
+  ["Гострий перчик","1 шт.","#e0281e","бадьорить краще за каву","Покладіть цілий перчик у форму за 30 хвилин до готовності. Не розрізайте, якщо не любите гостре."],
+  ["Чері на гілочці","200 г","#e8352e","приємна надбавка до основного","Покладіть чері у форму за 15 хвилин до готовності."]],
+ s:[
+  ["Журавлина","100 г","#d0143c","кисла, червона, жива","Всипте ягоди навколо м’яса за 10 хвилин до готовності."],
+  ["Чорнослив","100 г","#4a2536","димна солодкість, якої ніхто не чекав","Залийте чорнослив окропом на 10 хвилин, відцідіть і додайте у форму за 15 хвилин до готовності."],
+  ["Яблука","3 шт.","#d9d04e","прості, домашні, з дитинства","Наріжте кислуваті яблука четвертинками та додайте у форму за 25 хвилин до готовності."],
+  ["Курага","100 г","#f7a13a","сонце далеких країв","Залийте курагу окропом на 10 хвилин, відцідіть і додайте у форму за 15 хвилин до готовності."],
+  ["Червоний виноград","200 г","#8a1f4d","у теплі стає ще солодшим","Додайте виноградини у форму за 15 хвилин до готовності."],
+  ["Айва","1 шт.","#e8c53c","тверда зовні, казкова всередині","Наріжте айву тонкими скибками й додайте у форму за 40 хвилин до готовності."],
+  ["Груша","2 шт.","#d8d36a","її смачно ділити навпіл","Наріжте тверді груші четвертинками та додайте у форму за 25 хвилин до готовності."],
+  ["Вишня","150 г","#a80f35","вишневі сади рідного краю","Додайте вишню без кісточок у форму за 15 хвилин до готовності."],
+  ["Зелена цибуля","4 пера","#6dbb4a","свіжа й дзвінка, як добра звістка","Посипте готове м’ясо нарізаною цибулею."],
+  ["Брюссельська капуста","300 г","#7fae4a","голівка до голівки, причепитися ні до чого","Розріжте голівки навпіл, змастіть олією та додайте у форму за 30 хвилин до готовності."],
+  ["Ананас","200 г","#ffd84a","телефон лишився на березі","Наріжте ананас шматочками та додайте у форму за 15 хвилин до готовності."],
+  ["Цукіні","2 шт.","#8fb858","кружальце до кружальця, дебет до кредиту","Наріжте цукіні товстими кружальцями, змастіть олією та додайте у форму за 30 хвилин до готовності."]],
+ sauce:[
+  ["Медово-гірчична глазур","мед і гірчиця, по 2 ст. л.","#f1b62e","з нею будь-що стає золотим","Змішайте 2 ст. л. меду й 2 ст. л. гірчиці. Змастіть м’ясо за 15 хвилин до готовності."],
+  ["Лимон, чебрець і часник","1 лимон, 3 зубчики","#dfe27a","аромат, від якого легшає","Змішайте сік лимона, подрібнений часник і 1 ч. л. чебрецю. Полийте м’ясо за 15 хвилин до готовності."],
+  ["Паприка, часник і чилі","1 ст. л., 3 зубчики, дрібка","#d5452b","смак, що не мнеться на порозі","Змішайте паприку, подрібнений часник, дрібку чилі та 2 ст. л. олії. Змастіть м’ясо за 15 хвилин до готовності."],
+  ["Сметанний соус із хроном","150 г сметани, 2 ст. л. хрону","#f6eeda","щипає, але весело","Змішайте сметану з хроном і дрібкою солі. Подайте окремо холодним."],
+  ["Вершковий соус","200 мл вершків 20 %, 1 ч. л. гірчиці","#ffeec9","огортає кожен шматочок","Прогрійте вершки з гірчицею 5 хвилин на малому вогні, не даючи закипіти. Подайте окремо."],
+  ["Соєво-імбирна глазур","соєвий соус, мед, імбир","#7a3a22","несподівано, і саме те","Змішайте 3 ст. л. соєвого соусу, 1 ст. л. меду й 1 ч. л. тертого імбиру. Змастіть м’ясо за 15 хвилин до готовності."]]},
+ryba:{t:"Риба",n:"Риба",sub:"запечена, з гарніром",yield:"6 порцій",P:{"E":[10,10,10,10,10,10,65,10,65,10,65,10],"S":[10,10,25,25,65,65,10,65,65,65,10,10],"s":50},fin:FIN[0],
+ common:[["Олія","3 ст. л."],["Сіль","1,5 ч. л."],["Білий або чорний перець","1/2 ч. л."]],
+ mix:"",
+ end:"Риба готова, коли м’якоть стала непрозорою й легко розпадається на пластини. Подавайте одразу.",
+ base:[
+  ["Філе хека","1 кг","#f3e3cf","проста риба, з якою все зрозуміло","Обсушіть філе, посоліть, поперчіть, змастіть олією й печіть у змащеній формі за 180 °C 20 хвилин.","50 хв"],
+  ["Філе лосося","6 шматків (900 г)","#ff8f70","усе в міру: і ніжність, і смак","Обсушіть лосось, посоліть, поперчіть, змастіть олією й печіть у формі шкіркою донизу за 190 °C 15–18 хвилин.","45 хв"],
+  ["Філе судака","1 кг","#f6eadb","річка теж щороку знаходить нове русло","Обсушіть філе, посоліть, поперчіть, змастіть олією й печіть у змащеній формі за 190 °C 20 хвилин.","50 хв"],
+  ["Скумбрія","3 тушки","#7f9bb0","щедра, соковита, на всю родину","Випатрайте й промийте рибу, зробіть на боках по три надрізи, посоліть, поперчіть, змастіть олією й печіть за 190 °C 30 хвилин.","1 год"],
+  ["Філе тріски","1 кг","#f4ece0","біле й тихе, як зимовий ранок","Обсушіть філе, посоліть, поперчіть, змастіть олією й печіть у змащеній формі за 180 °C 18–20 хвилин.","50 хв"],
+  ["Короп","1 тушка (1,5 кг)","#c99a4a","та сама риба з дитячих свят","Почистьте й випатрайте рибу, зробіть часті надрізи на боках, посоліть, поперчіть, змастіть олією й печіть за 180 °C 45–50 хвилин.","1 год 20 хв"],
+  ["Філе камбали","1 кг","#f1e6d6","любить тишу і спокійну воду","Обсушіть філе, посоліть, поперчіть, змастіть олією й печіть у змащеній формі за 180 °C 15–18 хвилин.","45 хв"],
+  ["Форель","3 тушки (1 кг)","#e9a08a","пливе проти течії й допливає","Почистьте й випатрайте рибу, посоліть, поперчіть, змастіть олією й печіть за 190 °C 20–25 хвилин.","55 хв"],
+  ["Дорадо","4 тушки (1,4 кг)","#e8b84a","золота рибка, і бажання в нас одне","Почистьте й випатрайте рибу, зробіть на боках по два надрізи, посоліть, поперчіть, змастіть олією й печіть за 190 °C 20–25 хвилин.","50 хв"]],
+ e:[
+  ["Томлена цибуля з морквою","2 цибулини, 2 моркви","#ef9a3c","двадцять тихих хвилин, і смак розкрився","Наріжте овочі соломкою й тушкуйте з ложкою олії 20 хвилин на малому вогні. Подавайте рибу на цій подушці."],
+  ["Дрібна картопля","800 г","#f0cf6d","надійне товариство для будь-якої риби","Зваріть картоплю в мундирі до готовності, 20–25 хвилин, злегка притисніть і обсмажте в олії до скоринки."],
+  ["Броколі","400 г","#5f9e45","зелено, просто, без драми","Варіть суцвіття 3 хвилини в підсоленому окропі, обдайте холодною водою й викладіть до риби перед подачею."],
+  ["Цвітна капуста","500 г","#f7efd6","схожа на хмаринку зі сну","Варіть суцвіття 5 хвилин у підсоленому окропі, відцідіть і підрум’яньте на пательні з 1 ст. л. олії."],
+  ["Рис","200 г","#fbf7ea","зернина до зернини, усі поруч","Промийте рис і зваріть у підсоленій воді до готовності. Подайте як гарнір."],
+  ["Запечений гарбуз","400 г","#f39323","печеться сам, а ви п’єте чай","Наріжте гарбуз кубиками 2 см, збризніть олією й печіть за 200 °C 25 хвилин."],
+  ["Волоські горіхи","50 г","#a8703a","міцна шкаралупа, добре серце","Підсушіть горіхи 4 хвилини на сухій пательні, посічіть і посипте готову рибу."],
+  ["Солодка кукурудза","200 г","#ffd23f","ціле поле маленьких сонць","Прогрійте кукурудзу 3 хвилини на пательні з 1 ч. л. олії. Подайте як гарнір."],
+  ["Чорний кунжут","1 ст. л.","#3b3346","нічне небо, у якому лише зорі","Посипте готову рибу чорним кунжутом."],
+  ["Спаржа","300 г","#5f9a4a","струнка, міцна, тримає стрій","Обламайте тверді кінчики й обсмажте спаржу 5 хвилин на пательні з 1 ст. л. олії. Подайте як гарнір."],
+  ["Хрумка смажена цибуля","3 ст. л.","#c98a45","устигли, поки хрумтить","Посипте рибу готовою смаженою цибулею перед самою подачею."],
+  ["Креветки","150 г","#ff9a76","приємна надбавка до основного","Обсмажте очищені креветки по 2 хвилини з кожного боку. Викладіть до готової риби."]],
+ s:[
+  ["Солодкий перець","2 шт.","#e5342b","найгучніший колір на столі","Наріжте перець смужками й обсмажте 7 хвилин на сильному вогні. Викладіть поверх готової риби."],
+  ["Апельсин","1 шт.","#ff9a24","цитрус, але не той, якого чекали","Наріжте апельсин тонкими кружальцями й покладіть під рибу перед запіканням."],
+  ["Помідори чері","250 г","#e8352e","спалахують від найменшого тепла","Викладіть чері навколо риби за 12 хвилин до готовності."],
+  ["Оливки","60 г","#5f6a2c","солоний вітер з узбережжя","Викладіть оливки навколо риби за 5 хвилин до готовності."],
+  ["Зерна граната","4 ст. л.","#c4123f","сотня маленьких сердець","Посипте готову рибу зернами граната."],
+  ["Мигдальні пластівці","40 г","#efd3a0","майже невагомі","Підсушіть мигдаль на сухій пательні 2 хвилини й посипте готову рибу."],
+  ["Стручкова квасоля","300 г","#6aa84f","стручок до стручка, як за великим столом","Варіть квасолю 5 хвилин у підсоленому окропі, відцідіть. Подайте як гарнір."],
+  ["Насіння соняшнику","3 ст. л.","#b9a27a","соняхи рідного краю","Підсушіть насіння 3 хвилини на сухій пательні й посипте рибу."],
+  ["Зелена цибуля","4 пера","#6dbb4a","свіжа й дзвінка, як добра звістка","Посипте рибу тонко нарізаною цибулею."],
+  ["Каперси","1 ст. л.","#6f7f3a","шукали, до чого причепитися, і не знайшли","Відцідіть каперси й посипте готову рибу."],
+  ["Манго","1 шт.","#ffb52e","телефон лишився на березі","Наріжте манго дрібними кубиками, додайте 1 ч. л. лимонного соку. Подайте як холодну сальсу."],
+  ["Цукіні","2 шт.","#8fb858","кружальце до кружальця, дебет до кредиту","Наріжте цукіні кружальцями й обсмажте по 3 хвилини з кожного боку. Подайте як гарнір."]],
+ sauce:[
+  ["Лимонне масло","50 г масла, 1/2 лимона","#ffd93d","тане й усміхається","Розтопіть масло, додайте сік і цедру половини лимона та полийте гарячу рибу."],
+  ["Сметанний соус із кропом","200 г сметани, 1 пучок","#dcefc8","прохолодний, як перший сніг","Змішайте сметану з посіченим кропом, дрібкою солі та 1 ч. л. лимонного соку. Подайте окремо холодним."],
+  ["Часникова олія з паприкою","3 ст. л., 2 зубчики, 1 ч. л.","#d5452b","іскра, з якої все починається","Прогрійте олію з подрібненим часником 1 хвилину, зніміть з вогню, додайте паприку й полийте рибу."],
+  ["Соус тартар","100 г майонезу, 2 корнішони","#eef0c8","з ним усе трохи веселіше","Дрібно посічіть корнішони й змішайте з майонезом. Подайте окремо."],
+  ["Вершково-шпинатний соус","200 мл вершків 20 %, 100 г шпинату","#a9cf8f","м’який, як ковдра","Прогрійте шпинат 2 хвилини, влийте вершки, посоліть і тримайте на малому вогні ще 5 хвилин."],
+  ["Базиліковий песто","3 ст. л.","#5c8f3a","фарба, якою домальовують картину","Змастіть песто гарячу рибу."]]},
+pyrih:{t:"Пироги",n:"Пиріг",sub:"із ситною начинкою",yield:"8 шматків, форма 26 см",P:{"E":[45,62,45,45,45,45,62,45,45,45,62,62],"S":[45,45,45,45,45,62,45,62,45,45,45,45]},fin:FIN[0],
+ common:[["Листкове бездріжджове тісто","400 г"],["Яйця","3 шт."],["Вершки 20 %","200 мл"],["Твердий сир","120 г"],["Сіль","1/2 ч. л."]],
+ mix:"Розморозьте тісто, викладіть у форму з бортиками, наколіть виделкою й печіть за 190 °C 12 хвилин. Збийте яйця з вершками, сіллю та половиною тертого сиру.",
+ end:"Викладіть начинку на тісто, залийте вершковою сумішшю, посипте рештою сиру й печіть за 190 °C 35–40 хвилин, доки середина перестане тремтіти. Перед нарізанням дайте постояти 15 хвилин.",
+ base:[
+  ["Куряче філе","400 г","#f0d3a6","начинка, яку просять повторити щороку","Наріжте філе кубиками й обсмажте на 1 ст. л. олії 8–10 хвилин до повної готовності.","1 год 20 хв"],
+  ["Шпинат","400 г","#4f8f45","зелень і вершки давно домовилися","Прогрійте шпинат на пательні 4 хвилини, остудіть і добре відіжміть руками.","1 год 10 хв"],
+  ["Філе лосося","350 г","#ff8f70","пиріг, якого у вас ще не було","Зніміть шкіру й наріжте лосось кубиками 2 см. Попередньо смажити не треба.","1 год 10 хв"],
+  ["Печериці","500 г","#c79a6b","коли начинки більше, ніж тіста","Наріжте гриби й смажте на 2 ст. л. олії 12 хвилин, доки випарується рідина.","1 год 20 хв"],
+  ["Кисломолочний сир","400 г","#fdf6e6","білий, лагідний, без зайвих слів","Розімніть сир виделкою, щоб не лишилося грудочок.","1 год 10 хв"],
+  ["Картопля","500 г","#f0cf6d","смак маминої кухні","Зваріть картоплю до напівготовності, 12 хвилин, і наріжте кружальцями.","1 год 25 хв"],
+  ["Бринза","300 г","#fffdf5","біла, як святкова скатертина","Розкришіть бринзу. Сіль у заливку з нею не кладіть.","1 год 10 хв"],
+  ["Зелений горошок","300 г","#7cc04f","зелений, навіть коли за вікном зима","Залийте заморожений горошок окропом на 3 хвилини, відцідіть і обсушіть.","1 год 10 хв"],
+  ["Буженина","350 г","#d99a7d","начинка для найбільшого свята","Наріжте буженину кубиками 1,5 см.","1 год 10 хв"]],
+ e:[
+  ["Карамелізована цибуля","3 шт.","#c98a45","найкраща школа терпіння на пательні","Наріжте цибулю півкільцями й томіть на вершковому маслі 25 хвилин на малому вогні. Розподіліть по дну пирога."],
+  ["Волоські горіхи","50 г","#a8703a","разом вони й тримають скоринку","Грубо посічіть горіхи й посипте пиріг за 10 хвилин до готовності."],
+  ["Броколі","200 г","#5f9e45","спокійна сила овочів","Варіть суцвіття 2 хвилини, обсушіть і викладіть до начинки."],
+  ["Цвітна капуста","200 г","#f7efd6","м’яка подушка для начинки","Варіть суцвіття 4 хвилини, обсушіть і викладіть до начинки."],
+  ["Цибуля-порей","1 шт.","#b5cf85","шар до шару, плече до плеча","Наріжте порей кільцями, обсмажте 6 хвилин і додайте до начинки."],
+  ["Запечений гарбуз","200 г","#f39323","дозрів у своєму темпі","Наріжте гарбуз кубиками 1,5 см, печіть за 200 °C 20 хвилин і додайте до начинки."],
+  ["Мигдальні пластівці","40 г","#e3bd85","тонкі, а тримають жар","Посипте пиріг мигдалем за 10 хвилин до готовності."],
+  ["Солодка кукурудза","150 г","#ffd23f","у розрізі сяє, як вікна ввечері","Відцідіть кукурудзу й розподіліть по начинці."],
+  ["Чорний кунжут","1 ст. л.","#3b3346","нічне небо, у якому лише зорі","Змастіть край тіста водою й посипте чорним кунжутом."],
+  ["Спаржа","200 г","#5f9a4a","струнка, міцна, тримає стрій","Варіть спаржу 2 хвилини, обсушіть, наріжте й викладіть до начинки."],
+  ["Хрумка смажена цибуля","3 ст. л.","#c98a45","устигли, поки хрумтить","Посипте готовий пиріг смаженою цибулею."],
+  ["Пармезан","40 г","#f3dc92","небагато, а як приємно","Натріть пармезан і посипте пиріг за 10 хвилин до готовності."]],
+ s:[
+  ["Солодкий перець","1 шт.","#e5342b","вітраж у розрізі","Наріжте перець кубиками, обсмажте 5 хвилин і додайте до начинки."],
+  ["В’ялені томати","60 г","#b32a22","маленькі, а смак на весь пиріг","Наріжте томати смужками й розкидайте по начинці."],
+  ["Помідори чері","10 шт.","#e8352e","ґудзики на святковому вбранні","Розріжте чері навпіл і викладіть зрізом догори перед запіканням."],
+  ["Оливки","50 г","#5f6a2c","шматочок півдня у зимовому пирозі","Наріжте оливки кружальцями й розкидайте по начинці."],
+  ["Запечений буряк","1 малий","#a3164f","забарвлює все, чого торкнеться","Наріжте готовий буряк дрібними кубиками й викладіть до начинки."],
+  ["Кедрові горішки","2 ст. л.","#ecd09a","маленькі зернята великих планів","Посипте пиріг горішками за 10 хвилин до готовності."],
+  ["Моцарела","125 г","#fffef8","м’яка, як обійми","Обсушіть моцарелу, порвіть на шматочки й викладіть до начинки."],
+  ["Насіння соняшнику","3 ст. л.","#b9a27a","соняхи рідного краю","Посипте пиріг насінням за 10 хвилин до готовності."],
+  ["Зелена цибуля","1 пучок","#6dbb4a","свіжа й дзвінка, як добра звістка","Наріжте цибулю й додайте до начинки."],
+  ["Каперси","1 ст. л.","#6f7f3a","шукали, до чого причепитися, і не знайшли","Відцідіть каперси й розсипте по начинці."],
+  ["Мариновані артишоки","100 г","#b5b86a","поза зоною досяжності","Відцідіть артишоки, наріжте й викладіть до начинки."],
+  ["Цукіні","1 шт.","#8fb858","кружальце до кружальця, дебет до кредиту","Наріжте цукіні кружальцями, обсмажте 4 хвилини, обсушіть і викладіть до начинки."]],
+ sauce:[
+  ["Діжонська гірчиця","1 ст. л.","#e3b132","тонкий шар, а настрій інший","Змастіть гірчицею підпечене тісто перед начинкою."],
+  ["Кріп і зелена цибуля","по 1/2 пучка","#6fae4a","весна посеред зими","Посічіть зелень і вмішайте у вершкову заливку."],
+  ["Мускатний горіх і чорний перець","по 1/4 ч. л.","#8a5a3a","коротко й по суті","Додайте прянощі у вершкову заливку."],
+  ["Столовий хрін","1 ч. л.","#f3ead0","здивує навіть тестя","Вмішайте хрін у вершкову заливку."],
+  ["Вершковий сир","100 г","#fffaf0","ніжний шар, про який знаєте лише ви","Змастіть вершковим сиром підпечене тісто перед начинкою."],
+  ["Прованські трави","1 ч. л.","#7f9a52","літній луг посеред грудня","Додайте трави у вершкову заливку."]]},
+desert:{t:"Десерти",n:"Десерт у келихах",sub:"шарами у келихах",yield:"6 келихів",P:{"E":[45,45,45,45,45,45,45,45,45,45,45,45],"S":[45,45,45,45,45,45,45,45,45,65,45,45]},fin:FIN[1],
+ common:[["Маскарпоне","250 г"],["Вершки 33 %, холодні","300 мл"],["Цукрова пудра","60 г"]],
+ mix:"Збийте холодні вершки з цукровою пудрою до м’яких піків, потім обережно вмішайте маскарпоне.",
+ end:"Складіть у келихи шарами: основа, додатки, крем, і ще раз. Поставте в холодильник на 3 години. Свіжий декор додайте перед подачею.",
+ base:[
+  ["Вівсяне печиво","200 г","#c9945a","смак, який знає кожна родина","Поламайте печиво на крихту завбільшки з горошину.","30 хв + 3 год у холоді"],
+  ["Ванільний бісквіт","250 г","#f6dd9a","м’який посередник між усіма шарами","Наріжте готовий бісквіт кубиками 1,5 см.","30 хв + 3 год у холоді"],
+  ["Савоярді з кавою","150 г печива, 150 мл кави","#b98a5c","прокидаєшся, і все можливо","Зваріть міцну каву, остудіть, швидко вмочіть печиво й розламайте на шматочки.","35 хв + 3 год у холоді"],
+  ["Шоколадний брауні","300 г","#5a2d20","більше шоколаду не буває забагато","Наріжте готовий брауні кубиками 1,5 см.","30 хв + 3 год у холоді"],
+  ["Гранола","200 г","#c08a4e","хрумтить розмірено, як сніг під ногами","Якщо в гранолі є великі шматки, розламайте їх.","30 хв + 3 год у холоді"],
+  ["Медові коржі","250 г","#c97b2d","запах меду чути ще з порога","Наріжте готові медові коржі кубиками 1,5 см.","30 хв + 3 год у холоді"],
+  ["Безе","120 г","#ffffff","хмаринки в чистому небі","Розламайте готове безе на шматочки. Частину відкладіть, щоб додати перед подачею хрусткою.","30 хв + 3 год у холоді"],
+  ["Лимонний кекс","300 г","#ffe26a","сонячний, навіть у грудні","Наріжте готовий кекс кубиками 1,5 см.","30 хв + 3 год у холоді"],
+  ["Торт «Київський»","300 г","#e0b878","велике свято, звісно, з «Київським»","Наріжте готовий торт кубиками 1,5 см.","30 хв + 3 год у холоді"]],
+ e:[
+  ["Карамельна груша","2 шт.","#e0b04a","карамель не терпить метушні","Наріжте груші кубиками, томіть із 1 ст. л. масла та 2 ст. л. цукру 10 хвилин, остудіть."],
+  ["Смажений фундук","60 г","#9a6234","хрумтить тільки гуртом","Підсушіть фундук на сухій пательні 5 хвилин, зітріть лушпиння й посічіть."],
+  ["Банан","2 шт.","#ffe07a","найм’якший фрукт на світі","Наріжте банани кружальцями просто перед складанням і збризніть лимонним соком."],
+  ["Печене яблуко","2 шт.","#d99a4a","задрімало в духовці й стало кремом","Наріжте яблука кубиками, посипте 1 ст. л. цукру й печіть за 180 °C 20 хвилин. Остудіть."],
+  ["Чорнослив","80 г","#4a2536","темний, густий, надійний","Залийте чорнослив окропом на 10 хвилин, відцідіть і наріжте."],
+  ["Родзинки в чаї","60 г","#a5652f","набираються смаку, поки ви відпочиваєте","Залийте родзинки міцним гарячим чаєм на 20 хвилин і відцідіть."],
+  ["Волоські горіхи","60 г","#a8703a","міцна шкаралупа, добре серце","Підсушіть горіхи 4 хвилини на сухій пательні й посічіть."],
+  ["Хурма","1 шт.","#ff8b2e","маленький ліхтарик","Зніміть із м’якої хурми шкірку й наріжте кубиками."],
+  ["Мак","2 ст. л.","#4a4658","під нього добре спиться","Залийте мак окропом на 20 хвилин, відцідіть через густе сито й вмішайте в частину крему."],
+  ["Кеш’ю","60 г","#ecd3a0","міцний, надійний, завжди поруч","Підсушіть несолоні кеш’ю 4 хвилини на сухій пательні й посічіть."],
+  ["Кавові зерна в шоколаді","2 ст. л.","#3f241a","допити не встигли, зате з’їмо","Посічіть кавові зерна в шоколаді й пересипте ними шари."],
+  ["Солона карамель","3 ст. л.","#d98a2e","небагато, а як приємно","Полийте карамеллю кожен шар крему."]],
+ s:[
+  ["Вишня без кісточок","250 г","#a80f35","кисло-солодка, як усе справжнє","Прогрійте вишню з 2 ст. л. цукру 5 хвилин, остудіть разом із соком."],
+  ["Мандарини","4 шт.","#ff9424","знайшлися під ялинкою","Розберіть мандарини на часточки й зніміть білі прожилки."],
+  ["Чорний шоколад","50 г","#4a2018","квадратик на день, і день удався","Натріть шоколад і пересипте ним шари."],
+  ["Консервований ананас","200 г","#ffdf4d","відпустка в одному шматочку","Відцідіть ананас і наріжте кубиками."],
+  ["Полуниця","200 г","#e8274b","тут і пояснювати нічого","Наріжте полуницю. Заморожену спершу розморозьте й відцідіть."],
+  ["Малина","150 г","#d92e6a","з неї починаються солодкі сни","Розкладіть малину між шарами. Заморожену спершу розморозьте."],
+  ["Халва","80 г","#c9a878","до чаю з найближчими","Розкришіть халву й пересипте нею шари."],
+  ["Абрикосове варення","4 ст. л.","#ff9f2e","літо рідного краю в одній банці","Викладіть варення тонким шаром між кремом та основою."],
+  ["Кольоровий мармелад","80 г","#7fd06a","хочеться одразу поділитися","Наріжте мармелад дрібними кубиками."],
+  ["Ківі","2 шт.","#8fc043","перевірили навіть усередині, порядок","Почистьте ківі, наріжте й прикрасьте келихи перед самою подачею: у кремі воно гірчить."],
+  ["Манго","1 шт.","#ffb52e","телефон лишився на березі","Наріжте манго кубиками."],
+  ["Виноград без кісточок","150 г","#8a4a8f","порахували двічі, зійшлося","Розріжте виноградини навпіл."]],
+ sauce:[
+  ["Мед і лимонна цедра","2 ст. л., 1/2 лимона","#ffcf3d","літо, закрите в банці","Змішайте мед із цедрою: цим поллєте верхній шар."],
+  ["Ваніль і м’ята","1 ч. л. цукру, 6 листочків","#a9dcae","прохолодний подих наостанок","Додайте ванільний цукор у крем, а м’ятою прикрасьте келихи."],
+  ["Кориця","1 ч. л.","#a85a2c","тепло, яке чути одразу","Додайте половину кориці в крем, решту просійте зверху."],
+  ["Тертий імбир","1 ч. л.","#e6c06a","лоскоче язик","Вмішайте імбир у крем."],
+  ["Згущене молоко","3 ст. л.","#fff0cf","дитинство з ложечки","Вмішайте згущене молоко в крем."],
+  ["Кавова нотка","1 ч. л. розчинної кави","#6b4028","найкращі ідеї приходять за кавою","Розчиніть каву в 1 ч. л. гарячої води, остудіть і вмішайте в крем."]]},
+napii:{t:"Напої",n:"Святковий напій",sub:"теплий або охолоджений, без алкоголю",yield:"8 склянок",P:{"E":[35,35,35,35,35,35,35,35,35,35,35,35],"S":[35,35,35,35,35,35,35,35,35,35,35,35]},fin:FIN[2],
+ common:[["Мед або цукор","за смаком"]],
+ mix:"Перелийте основу в каструлю й прогрійте на малому вогні, не доводячи до кипіння.",
+ end:"Зніміть з вогню, накрийте й дайте настоятися 20 хвилин. Процідіть, підсолодіть за смаком і подавайте теплим або охолодженим.",
+ base:[
+  ["Узвар","300 г сухофруктів, 2 л води","#a5602e","рецепт, старший за всі реформи","Промийте сухофрукти, залийте водою, варіть 20 хвилин на малому вогні й дайте настоятися 2 години. Процідіть.","3 год"],
+  ["Яблучний сік","1,5 л","#f0c04a","не надто солодкий, не надто кислий","Візьміть сік прямого віджиму, він дасть найкращий смак.","40 хв"],
+  ["Чай каркаде","4 ст. л., 1,5 л окропу","#c0173f","колір, що кличе спробувати","Залийте каркаде окропом, накрийте на 10 хвилин і процідіть.","50 хв"],
+  ["Виноградний сік","1,5 л","#6a2a6e","повні грона в кожному ковтку","Візьміть червоний виноградний сік без цукру.","40 хв"],
+  ["М’ятний чай","5 пакетиків, 1,5 л окропу","#a9d6a0","видих у чашці","Залийте м’ятний чай окропом на 7 хвилин і вийміть пакетики.","45 хв"],
+  ["Чорний чай","4 ч. л., 1,5 л окропу","#9a4a22","чайник закипів, усі зібралися","Залийте чай окропом на 5 хвилин і процідіть.","45 хв"],
+  ["Липовий чай","5 ст. л. цвіту, 1,5 л окропу","#ecd98a","липень, тиша і бджоли","Залийте липовий цвіт окропом, накрийте на 15 хвилин і процідіть.","55 хв"],
+  ["Зелений чай","4 ч. л., 1,5 л води","#bcd36a","перші листочки після зими","Залийте чай водою, що трохи охолола після закипання, на 3 хвилини й процідіть.","45 хв"],
+  ["Обліпиховий чай","300 г обліпихи, 1,5 л окропу","#ffa51f","золота ягода для найбільшого свята","Розімніть обліпиху, залийте окропом, накрийте на 15 хвилин і процідіть.","55 хв"]],
+ e:[
+  ["Чорнослив","80 г","#4a2536","віддає смак поволі","Промийте чорнослив і додайте в каструлю."],
+  ["Яблука","2 шт.","#d9d04e","з одного саду","Наріжте яблука тонкими скибками й додайте в каструлю."],
+  ["Груша","1 шт.","#d8d36a","м’яка й лагідна","Наріжте грушу скибками й додайте в каструлю."],
+  ["Меліса","4 гілочки","#7dbb72","бабусі знали, що заварювати на ніч","Розімніть гілочки меліси в долонях і додайте в каструлю."],
+  ["Сушена шипшина","2 ст. л.","#c8412c","підставить плече посеред зими","Злегка роздавіть ягоди шипшини й додайте в каструлю."],
+  ["Родзинки","50 г","#a5652f","солодке неробство","Промийте родзинки й додайте в каструлю."],
+  ["Калина","100 г","#d3123f","гірка, червона, незламна","Розімніть ягоди калини ложкою й додайте в каструлю."],
+  ["Куркума","1/2 ч. л.","#ffb81f","одна дрібка, і все світиться","Всипте куркуму в каструлю й добре розмішайте."],
+  ["Чебрець","3 гілочки","#8a9a6a","степ увечері, коли все стихло","Додайте гілочки чебрецю в каструлю."],
+  ["Чорноплідна горобина","100 г","#3d2347","терпка, стійка, надійна","Злегка розімніть ягоди й додайте в каструлю."],
+  ["Духмяний перець","6 горошин","#6b4a35","бадьорить не гірше за каву","Додайте горошини в каструлю."],
+  ["Сушена вишня","50 г","#8a1430","небагато, а як приємно","Промийте сушену вишню й додайте в каструлю."]],
+ s:[
+  ["Журавлина","150 г","#d0143c","кисла, червона, жива","Розімніть половину ягід ложкою й додайте всі в каструлю."],
+  ["Апельсин","1 шт.","#ff9a24","сонце, що пірнуло в каструлю","Добре вимийте апельсин, наріжте кружальцями й додайте в каструлю."],
+  ["Мандарини","3 шт.","#ff9424","пахнуть дитячим подарунком","Почистьте мандарини, розберіть на часточки й додайте в каструлю."],
+  ["Лайм","1 шт.","#a8cf3a","далекий берег в одному кружальці","Наріжте лайм кружальцями й додайте в каструлю."],
+  ["Вишня","200 г","#a80f35","від неї все рожевіє","Додайте вишню без кісточок, можна заморожену."],
+  ["Малина","150 г","#d92e6a","смак літа, яке ще буде","Додайте малину, можна заморожену."],
+  ["Айва","1 шт.","#e8c53c","аромат, що збирає всіх докупи","Наріжте айву тонкими скибками й додайте в каструлю."],
+  ["Курага","80 г","#f7a13a","абрикоси степового краю","Промийте курагу й додайте в каструлю."],
+  ["Зерна граната","4 ст. л.","#c4123f","розсипаються, як добрі звістки","Додайте зерна граната в каструлю."],
+  ["Виноград","150 г","#8a4a8f","ягідка до ягідки, зауважень немає","Розріжте виноградини навпіл і додайте в каструлю."],
+  ["Ананас","200 г","#ffd84a","телефон лишився на березі","Наріжте ананас шматочками й додайте в каструлю."],
+  ["Полуниця","150 г","#e8274b","порахували двічі, зійшлося","Додайте полуницю, можна заморожену."]],
+ sauce:[
+  ["Лимон","1/2 шт.","#ffd93d","кислий, а всміхаєшся","Додайте лимон, нарізаний кружальцями."],
+  ["Свіжа м’ята","5 гілочок","#8fd19a","легкий холодок","Додайте м’яту за хвилину до вимкнення."],
+  ["Кориця","2 палички","#a85a2c","знає, чого хоче","Покладіть палички кориці в каструлю."],
+  ["Свіжий імбир","3 см кореня","#e6c06a","лоскоче, доки не засмієшся","Наріжте імбир тонкими скибками й додайте в каструлю."],
+  ["Ванільний цукор","1 ч. л.","#fff0cf","шепоче, а не кричить","Всипте ванільний цукор і розмішайте."],
+  ["Кардамон","4 коробочки","#8fa06a","несподіваний поворот думки","Роздавіть коробочки кардамону й додайте в каструлю."]]},
+};
+
+/* ============ СТАН ============ */
+const $=q=>document.querySelector(q), esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const KEY='smakui2027-3'+(window.SMAKUI?.DEMO||'')+'-sam', NEW=()=>({step:0,name:'',dish:null,out:[],base:null,e:[],s:[],sauce:null,fin:null,cut:0,open:false,nm:0});
+let S=NEW(), host=0, cue=!window.SMAKUI, left=0, run=false, linkUrl='';
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const panel=$('#panel');
+
+/* ============ ШЕФКОНТРОЛЬ: що з чим смакує ============
+   Слова людина обирає вільно, а продукт до слова добирається так, щоб страва була їстівною:
+   якщо він сперечається з уже обраними, замість нього береться інший продукт цієї ж страви. */
+const KIND=[['pick',/Маринована червона|Корнішони|Оливки|Каперси|артишоки|В’ялені|по-корейськи/],['bitter',/Калина|горобина/],['egg',/яйця/i],['cheese',/Твердий сир|Пармезан|оцарела/],
+ ['crunch',/горіх|мигдаль|Мигдал|фундук|Кеш|кунжут|насіння|Насіння|Грінки|смажена цибуля|^Мак$/],['green',/Рукола|Листя салату|Зелена цибуля/],['bean',/^Нут|квасоля$/],['starch',/артопля|^Рис$/],
+ ['root',/^Морква|^Гарбуз|^Корінь/],['onion',/Печена цибуля|Карамелізована|порей|Часник/],['hot',/перчик/],['shrimp',/реветки/],['herb',/Меліса|Чебрець/],['spice',/Куркума|Духмяний/],
+ ['dried',/Чорнослив|Родзинки|Курага|шипшина|Сушена вишня/],['choc',/шоколад/],['sweet',/карамель|Халва|мармелад|варення/],['citrus',/Апельсин|Мандарин|Лайм/],
+ ['berry',/Вишня|Полуниця|Малина|Журавлина|граната/],['autumn',/руша|блуко|Яблука|Айва|иноград/],['tropic',/анан|Ківі|Манго|Хурма/]];
+const kind=n=>(KIND.find(x=>x[1].test(n))||['veg'])[0], SWEETF=['citrus','autumn','tropic'], isFruit=k=>['citrus','berry','autumn','tropic'].includes(k);
+// Скільки продуктів одного роду вміщає страва
+const CAP={buter:{veg:2,pick:1,green:2,crunch:1,cheese:1,egg:1,fruit:1},zakuska:{veg:2,pick:1,green:2,crunch:1,cheese:1,egg:1,fruit:1},
+ salat:{veg:3,pick:1,green:1,crunch:1,cheese:1,egg:1,bean:1,fruit:1},myaso:{veg:2,starch:1,root:2,onion:1,hot:1,green:1,fruit:1,dried:1},
+ ryba:{veg:3,starch:1,pick:1,crunch:1,green:1,shrimp:1,fruit:1},pyrih:{veg:3,onion:1,pick:1,crunch:1,cheese:1,green:1},
+ desert:{fruit:3,dried:1,crunch:1,choc:1,sweet:1},napii:{fruit:4,bitter:1,dried:1,herb:1,spice:1}};
+const CAPK={napii:{autumn:2,berry:2,citrus:1,tropic:1}};
+// Пари, які не дружать, навіть якщо місце є
+const CLASH=[[/огірок/,/Корнішони|по-корейськи/],[/огірок/,/запечений перець|Запечений солодкий/i],[/Банан/,/Мандарин|Виноград|Вишня/],[/мармелад/,/шоколад|Халва/],[/Халва/,/Ківі|Ананас|Манго/i],[/Кавові/,/Ківі|ананас|Манго|Малина/i],[/Мак$/,/Ківі|ананас|Манго/i],[/Чорнослив/,/Ківі|ананас|Манго|Мандарин|Полуниця/i],[/Родзинки/,/Ківі|Полуниця/],[/Пармезан/,/оцарела/],
+ [/Манго|Ананас/,/Печериці|Каперси|Оливки|Гарбуз|Баклажан|Брюссельська|Чорнослив|Чебрець|Калина|горобина/i],[/Апельсин|Груша|Виноград|Яблуко|Манго/,/яйця|Корнішони|Каперси|Маринована|Оливки|Броколі|кукурудза/],[/граната/,/Оливки|Каперси|Корнішони|по-корейськи|В’ялені|артишоки/],[/Чері на гілочці/,/Журавлина|Чорнослив|Курага|Вишня|Айва|Груша|Яблука|ананас|виноград/i],[/перчик/,/Груша|Айва|виноград/],[/Куркума/,/Вишня|вишня|Малина|Полуниця|Виноград|граната/],[/Духмяний/,/Полуниця|Малина|Лайм|Ананас/],[/Запечений буряк/,/кукурудза|чері|Солодкий перець|Оливки/],[/Рис/,/кукурудза|гарбуз/],[/Груша|Яблуко|Виноград/,/чері|Солодкий перець|Авокадо/],[/варення/,/карамель/],[/Хурма/,/Полуниця|вишня|Вишня/]];
+// Чого не терпить основа
+const NOBASE=[[/ікра/,/^(pick|cheese|fruit|crunch)$/,/кукурудза|перець|Редис/],[/Шпроти/,/^(cheese|fruit)$/,/артишоки|кукурудза|горіх/],[/лосось|Лосось|тунець|Креветки/,/^cheese$/,/по-корейськи|горіх/],[/Бринза/,/^cheese$/],[/Кисломолочний/,/^cheese$/,/Каперси|Оливки/],[/^Яйця/,/^(egg|fruit)$/],[/квасоля/,/^bean$/],[/стейк|Качина|Куряче|булгур|Кіноа/,/^$/],[/Хек|хека|тріски|камбали|Короп/,/^shrimp$/],[/лосося/,/^cheese$/,/буряк/],[/Картопля/,/^starch$/,/Цвітна/],[/лопатка|Кролик/,/^tropic$/,/Ананас/],[/брауні/,/^choc$/,/Ківі|ананас|Манго|виноград/i],[/Київський/,/^crunch$/],[/Савоярді/,/^choc$/,/Ківі|ананас|Виноград/i],[/Гранола/,/^crunch$/],[/Безе/,/^sweet$/],[/М’ятний/,/^herb$/],[/каркаде|Виноградний/,/^spice$/],[/Виноградний/,/^$/,/Виноград/],[/Яблучний/,/^$/,/Яблука/],[/Обліпих/,/^bitter$/]];
+const NOSAUCE=[[/хрон|Хрін|хрін|часник$|Часникова|Сметанний|тартар|шпинатний|Сметана/,k=>SWEETF.includes(k)],[/Базиліков|песто/,k=>['autumn','tropic'].includes(k)],[/Діжонська/,()=>false],[/Кавова|Згущене/,k=>['citrus','tropic'].includes(k)],[/імбир/,()=>false]];
+// Чому саме так: пояснення до слова, якщо продукт замінено
+const WHY={e:['розкриває смак тоді, коли його не кваплять','окремо добре, а разом набагато краще','простий, і тому ніколи не підводить','легкий, як ранок, коли виспалися','тихо стоїть поруч і тримає весь смак','не поспішає сам і вас не квапить','характер, який не зламати жодним рецептом','від нього вся страва світлішає','спокійний смак без зайвого шуму','надійний, на такого можна покластися','устигли, поки свіже','невелика, але дуже приємна надбавка'],
+ s:['яскравий акцент, повз який не пройти','саме той смак, якого не чекали','дрібниця, а настрій інший','смак, заради якого варто поїхати','додано від щирого серця','легкий, як добрий намір','за ним завжди збираються свої','смак, знайомий із дитинства','свіжий, як добра звістка','перевірено: усе на своєму місці','про роботу тут не нагадує ніщо','порція до порції, усе зійшлося'],
+ sauce:['смак, від якого хочеться всміхнутися','нічого зайвого','каже прямо й по суті','легка іскра в кожному шматочку','м’яко поєднує все на тарілці','останній мазок у картині']};
+let memoK='',memoV=null;
+function chef(s){const dish=s.dish||'salat', id=[dish,s.base,s.e,s.s,s.sauce].join('|');if(id===memoK)return memoV;
+ const D=DISH[dish], cap=CAP[dish], b=s.base!=null?D.base[s.base][0]:'', out={}, taken=[], used={};
+ const ph=(q,i)=>{const p=D.P[q==='e'?'E':'S'];return Array.isArray(p)?p[i]:p??45};
+ const fits=(n,soft)=>{const k=kind(n), f=isFruit(k), g=f?'fruit':k;if(taken.some(x=>x===n))return false;
+  if(cap[g]==null||(used[g]||0)>=cap[g]+soft)return false;if(CAPK[dish]?.[k]&&(used['.'+k]||0)>=CAPK[dish][k])return false;
+  if(NOBASE.some(x=>x[0].test(b)&&(x[1].test(k)||x[1].test(g)||x[2]?.test(n))))return false;
+  if(dish==='desert'&&f&&taken.some(t=>{const q=kind(t);return isFruit(q)&&q!==k&&!(/Банан/.test(n+t)&&(q==='berry'||k==='berry'))&&!(/Мандарин/.test(n+t)&&/Хурма|Малина/.test(n+t))}))return false;
+  return !taken.some(t=>CLASH.some(c=>(c[0].test(n)&&c[1].test(t))||(c[0].test(t)&&c[1].test(n))))};
+ const add=n=>{const k=kind(n),g=isFruit(k)?'fruit':k;taken.push(n);used[g]=(used[g]||0)+1;used['.'+k]=(used['.'+k]||0)+1};
+ const sel=[...s.e.map(i=>['e',i]),...s.s.map(i=>['s',i])], all=[...D.e.map((_,i)=>['e',i]),...D.s.map((_,i)=>['s',i])];let bad=0;
+ for(const [q,i] of sel){const own=D[q][i];if(fits(own[0])){add(own[0]);out[q+i]={p:own,at:ph(q,i)};continue}
+  let hit=null;for(const soft of [0,1,2]){for(let j=0;j<24&&!hit;j++){const [a,z]=all[(i*7+(q==='s'?5:0)+j*5)%24];if(fits(D[a][z][0],soft))hit=[a,z]}if(hit)break}
+  if(!hit){bad++;out[q+i]={p:own,at:ph(q,i)};add(own[0]);continue}
+  const n=D[hit[0]][hit[1]];add(n[0]);out[q+i]={p:[n[0],n[1],n[2],WHY[q][i],n[4]],at:ph(...hit),swap:1}}
+ if(s.sauce!=null){const ok=n=>!NOSAUCE.some(x=>x[0].test(n)&&taken.some(t=>x[1](kind(t))))&&!(/м’ята/.test(n)&&/Меліса|М’ятний/.test(taken.join()+b));let z=s.sauce;for(let j=0;j<6&&!ok(D.sauce[z][0]);j++)z=(z+1)%6;
+  const n=D.sauce[z];out.sauce={p:z===s.sauce||!ok(n[0])?D.sauce[s.sauce]:[n[0],n[1],n[2],WHY.sauce[s.sauce],n[4]]}}
+ out.bad=bad;out.list=taken;memoK=id;return memoV=out}
+// Коли додатків багато, вони не йдуть в одну купу
+const MANY={buter:'Не кладіть усе на один шматок: зробіть два-три різні види бутербродів, по два-три додатки на кожен.',zakuska:'Додатків багато, тож поділіть начинку навпіл і зробіть два різні види тарталеток.',ryba:'Гарніри подайте в окремих мисках, хай кожен обере собі.',desert:'Не кладіть усі додатки в кожен келих: хай келихи будуть різні, кожному свій.'};
+
+/* ============ РЕЦЕПТ ============ */
+// Усі набори з 1–3 банок із дванадцяти: 298 варіантів на кожну полицю
+const SETS=[...Array(4096).keys()].filter(m=>{const n=m.toString(2).replace(/0/g,'').length;return n>0&&n<4});
+const TOTAL=8*BASE.length*SETS.length**2*6*6, num=n=>n.toLocaleString('uk-UA');
+const setNo=l=>SETS.indexOf(l.reduce((m,i)=>m|1<<i,0)), up=l=>[...l].sort((x,y)=>x-y);
+function recipe(){
+ const D=DISH[S.dish], b=D.base[S.base], C=chef(S), z=C.sauce.p, f=D.fin[S.fin], P=D.P;
+ const no=((((Object.keys(DISH).indexOf(S.dish)*BASE.length+S.base)*SETS.length+setNo(S.e))*SETS.length+setNo(S.s))*6+S.sauce)*6+S.fin;
+ const parts=[[BASE[S.base][1],BASE[S.base][2],b],...up(S.e).map(i=>[E[i][0],E[i][1],C['e'+i].p]),...up(S.s).map(i=>[L[i][0],L[i][1],C['s'+i].p]),[SAUCE[S.sauce][0],SAUCE[S.sauce][1],z],[FINW[S.fin][0],FINW[S.fin][1],f]];
+ const steps=[[20,b[4]],[30,D.mix],[P.s??40,z[4]],[60,D.end],[70,f[4]],[59,S.e.length+S.s.length>3?MANY[S.dish]:''],...up(S.e).map(i=>[C['e'+i].at,C['e'+i].p[4]]),...up(S.s).map(i=>[C['s'+i].at,C['s'+i].p[4]])].filter(x=>x[1]).sort((x,y)=>x[0]-y[0])
+  .map(x=>x[1].replace(/(\d) (?=\S)/g,'$1\u00a0').replace(/(ст\.|ч\.) л/g,'$1\u00a0л'));
+ // Дрібниці, що є в кроках, але не в списку продуктів
+ const ing=[...parts.map(([w,,p])=>[p[0],p[1],w]),...D.common.map(x=>[...x,''])], had=ing.flat().join(' ').toLowerCase(), all=steps.join(' ');
+ const more=[['олія',/олі(ї|ю|єю)/,/олія/],['лимон',/лимон/,/лимон/],['вершкове масло',/масл[оаі]/,/масл/],['цукор',/цукру/,/цукор |цукор$|цукру/],['оцет 9 %',/оцту 9/,/оцет/],['чай',/чаєм/,/чай /]].filter(m=>m[1].test(all)&&!m[2].test(had)).map(m=>m[0]);
+ if(more.length)ing.push(['З комори також',more.join(', '),'']);
+ // Назва: початок від основи + хвіст від будь-чого обраного. Кнопка «Інша назва» гортає варіанти
+ const tails=[...up(S.s).map(i=>L[i][2]),...S.out.map(i=>OUT[i][1]),SAUCE[S.sauce][2],...up(S.e).map(i=>E[i][2]),FINW[S.fin][2]], k=no+S.nm*5;
+ return {D,no:no+1,parts,steps,title:`${D.n} «${BASE[S.base][4][k%4]} ${tails[(Math.floor(no/7)+S.nm)%tails.length]}»`,time:'від '+b[5]+(/духовц|печіть|печіт|запеч|°C/i.test(all)?', потрібна духовка':', можна без духовки'),ing,
+  rules:up(S.out).map(i=>[OUT[i][0],OUT[i][2]]),wish:BASE[S.base][3],pred:PRED[S.sauce],col:{b:b[2],a:[],s:z[2]}}}
+
+/* ============ СЦЕНА ============ */
+const VIEW={kit:['start','760 330 860 590'],fr:['holodylnyk','820 90 850 730'],bowl:['myska','700 40 1000 800'],yarm:['yarmarok','960 330 700 540'],klosh:['klosh','660 70 1012 720'],dish:['','731 90 941 760'],board:['skatert','870 120 802 660'],tab:['stil','860 150 800 640']};
+const LIGHTS={kit:[[1570,60,26],[1600,150,24],[1530,190,22],[1625,235,26],[1490,275,22],[1580,320,24],[1470,390,22],[1640,390,24],[1520,470,26],[1600,520,22],[1450,515,24],[1650,610,26],[1560,650,22],[1170,45,34],[1209,30,34],[446,520,40]],
+ fr:[[67,45,22],[178,37,22],[260,15,20],[333,60,24],[1655,20,22],[1632,350,22],[1645,560,46],[132,672,40]],
+ bowl:[],miska:[[77,15,30],[25,102,30],[36,168,22],[1603,24,32]],kastr:[[1510,5,34],[1645,65,34],[1660,757,34],[1605,887,34]],deko:[[1453,34,32],[1552,48,22],[1605,20,32],[1660,92,30],[1660,782,30],[1625,884,34],[1485,862,24]],forma:[[1465,12,32],[1657,32,34],[1648,143,34],[1660,790,32],[1635,864,34],[1553,915,30]],
+ yarm:[[485,45,26],[240,65,30],[600,30,24],[690,60,26],[1070,12,26],[1220,65,28],[1435,60,30],[110,148,80],[1565,150,80],[680,797,26],[628,826,26],[978,806,28],[1214,808,28],[1443,830,28],[1030,830,26],[445,818,26],[1645,315,40]],
+ klosh:[[420,75,28],[545,22,30],[610,40,28],[700,10,28],[802,62,30],[757,40,26],[965,68,28],[1064,165,44],[1275,42,30],[1568,50,46],[1643,115,40],[1468,205,60],[1640,365,60],[35,850,60]],dish:[],board:[[1605,215,60],[1662,235,44],[167,108,60],[1530,20,24],[1400,70,20]],tab:[[1266,115,70],[1505,35,80],[765,10,30],[823,37,26],[950,65,26],[1243,50,22],[1110,90,24],[15,190,60]]};
+let cur='',had=[];
+const im=(n,x,y,w,h=w,o='')=>`<image href="${IMG(n)}" x="${x}" y="${y}" width="${w}" height="${h}" ${o}/>`;
+const sh=(x,y,r,q=r*.2)=>`<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${q}" fill="#2a1408" opacity=".28"/>`;
+const small=matchMedia('(max-width:900px)');
+function box(){const s=$('#stage'),p=small.matches;s.setAttribute('viewBox',p?VIEW[cur][1]:'0 0 1672 941');s.setAttribute('preserveAspectRatio',p?'xMidYMid slice':'xMaxYMid slice')}
+small.addEventListener('change',()=>cur&&box());
+function stage(n,extra=''){const id=n+extra;if(stage.id===id)return false;stage.id=id;cur=n;had=[];
+ $('#bg').remove();$('#act').remove();$('#glow').insertAdjacentHTML('beforebegin','<g id="bg"></g><g id="act"></g>');
+ $('#bg').innerHTML=n==='dish'?`<rect width="1672" height="941" fill="#08291d"/>${im('d-'+extra,731,0,941)}<rect x="730" width="170" height="941" fill="url(#g3)"/>`:im(n==='bowl'?VES[extra][0]:VIEW[n][0],0,0,1672,941);
+ $('#glow').innerHTML=LIGHTS[n==='bowl'?extra:n].map(([x,y,r],i)=>`<circle class="gl" cx="${x}" cy="${y}" r="${r}" fill="url(#g1)" style="animation-delay:-${i*.7%3}s"/>`).join('')+Array.from({length:14},(_,i)=>`<circle class="dust" cx="${760+i*271%900}" cy="0" r="${2+i%3}" fill="#ffe7a8" opacity="${.45+i%3*.15}" style="animation-delay:-${i*2.3%14}s;animation-duration:${11+i%5*2}s"/>`).join('');
+ $('#sparks').innerHTML='';box();return true}
+const news=(l,f)=>{const h=l.map((x,i)=>f(x,i,had.includes(x[0])?'':'drop')).join('');had=l.map(x=>x[0]);return h};
+// Їжа в мисці: кожен продукт розкидано кількома шматочками впереміш, основа лежить посередині
+function toss(s,cx,cy,R,k,still,sx=1,sy=1){
+ const l=picks(s), out=[], keys=[];let liq='';
+ l.forEach((x,i)=>{const p=food(x[2],x[3],s), nw=!still&&!had.includes(x[0]);keys.push(x[0]);
+  if(p.liq){const big=(s.dish==='napii'),rx=big?R*1.2:R*.62,ry=big?R*1.17:R*.5,x0=big?cx:cx-R*.2;if(big&&still)return;liq+=`<g class="${nw?'fill':''}" style="transform-origin:${x0}px ${cy}px"><ellipse cx="${x0}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${p.liq}" opacity=".93"/><ellipse cx="${x0-rx*.3}" cy="${cy-ry*.5}" rx="${rx*.42}" ry="${ry*.14}" fill="#fff" opacity=".25" transform="rotate(-18 ${x0} ${cy})"/></g>`;return}
+  const c=p.heap?1:l.length<2?5:l.length>5?2:3;
+  for(let j=0;j<c;j++){const a=i*2.4+j*6.283/c+(i?0:.5), r=l.length<2?(j?R*.52:0):R*(i?.3+((i*3+j*5)%7)/7*.55:.12+j*.2), w=(p.heap?(l.length<2?430:235):c===5?200:178)*k*(1-.06*(j%3)), rot=((i*47+j*83)%70)-35;
+   out.push([(i*5+j*7)%11+(p.heap?-20:i?0:-9),`<g class="${nw?'fall':''}" style="animation-delay:${j*.13}s"><g transform="rotate(${rot} ${cx+Math.cos(a)*r*sx} ${cy+Math.sin(a)*r*sy})">${im(p.n,Math.round(cx+Math.cos(a)*r*sx-w/2),Math.round(cy+Math.sin(a)*r*sy-w/2),Math.round(w),Math.round(w),'class="bit"')}</g></g>`])}});
+ if(!still)had=[...keys,...had.filter(x=>/^[zf]\d/.test(x))];
+ return liq+out.sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join('')}
+// Дошка: кожен удар ножа відділяє скибку
+function board(s){const l=toCut(s), n=Math.min(Math.floor(s.cut/CHOPS),l.length), c=n>=l.length?CHOPS:s.cut%CHOPS, X=1262, Y=455;
+ if(!$('#brd'))$('#act').innerHTML=sh(X+8,762,392,34)+im('doshka',X-385,Y-320,770,640)+'<g id="brd"></g><g id="knf"></g>';
+ const W=330, sl=(name,cx,cy,w,cuts,id,cl='')=>{const q=CHOPS+1,g=w*.075;return `<g class="${cl}">`+Array.from({length:q},(_,j)=>{const done=Math.min(cuts,CHOPS),grp=Math.min(j,done),m=done/2,dx=(grp-m)*g,ro=done?(grp-m)*3.2:0;return `<clipPath id="${id+j}"><rect x="${cx-w/2+j*w/q-.4}" y="${cy-w/2}" width="${w/q+.8}" height="${w}"/></clipPath><g transform="translate(${dx} ${Math.abs(grp-m)*2}) rotate(${ro} ${cx} ${cy})"><g clip-path="url(#${id+j})">${im(name,cx-w/2,cy-w/2,w,w,'class="bit"')}</g></g>`}).join('')+'</g>'};
+ let h=l.slice(0,n).map((x,i)=>sl(x,X-240+i*240,Y+185,185,CHOPS,'q'+i+'_')).join('');
+ if(n<l.length)h+=sl(l[n],X,Y-85,W,c,'w',c?'':'fall');
+ $('#brd').innerHTML=h;
+ const kx=X-W/2+(Math.min(c+1,CHOPS))*W/(CHOPS+1);
+ $('#knf').innerHTML=n>=l.length?'':`<g class="${s.cut&&board.was!==s.cut?'chop':''}">${im('nizh',kx-10,Y-360,78,590,'class="bit" preserveAspectRatio="none"')}</g>`;
+ board.was=s.cut}
+const picks=s=>[...(s.base!=null?[['base'+s.base,BASE[s.base][2],'base',s.base]]:[]),...s.e.map(i=>['e'+i,E[i][1],'e',i]),...s.s.map(i=>['s'+i,L[i][1],'s',i])];
+function view(s,step,open){document.body.classList.toggle('wide',!location.hash&&(step===1||step===4||step===5)||onHost()&&step<9);
+ if(step<2){stage('kit');return}
+ if(step===2){if(stage('fr')){const c=['#a3132a','#c8922e','#0d5a3f','#e8dcc0','#6a7f9c'];$('#act').innerHTML=OUT.map((_,i)=>{const h=64+i*13%30,x=888+i%7*62,y=[305,471,652,796][Math.floor(i/7)]-h;return `<g class="box" data-b="${i}"><rect x="${x}" y="${y}" width="54" height="${h}" rx="9" fill="${c[(i*3+Math.floor(i/7))%5]}"/><rect x="${x}" y="${y}" width="54" height="${h}" rx="9" fill="url(#g2)" opacity=".55"/><rect x="${x-3}" y="${y-9}" width="60" height="15" rx="5" fill="#f3ead6"/><rect x="${x+7}" y="${y+h*.36}" width="40" height="${h*.36}" rx="4" fill="#fff8ea"/><path d="M${x+13} ${y+h*.54}h28" stroke="#a3132a" stroke-width="3"/></g>`}).join('')}
+  document.querySelectorAll('.box').forEach(b=>b.classList.toggle('gone',s.out.includes(+b.dataset.b)));return}
+ if(step===4||step===5){stage('yarm');const l=picks(s).filter(x=>x[2]!=='base'),P=[[1265,560],[1378,548],[1490,560],[1312,612],[1428,612],[1532,604]];
+  const add=l.some(x=>!had.includes(x[0]))&&l.length;
+  $('#act').innerHTML=sh(1375,905,240,26)+`<g class="${add?'jig':''}">`+im('koshyk',1120,390,520)+news(l,(x,i,c)=>`<g class="${c&&'fly'}" style="--r:${[-7,3,8,-4,5,9][i]}deg"><g transform="rotate(${[-7,3,8,-4,5,9][i]} ${P[i][0]} ${P[i][1]+90})">${im('b'+jarOf(x[2],x[3]),P[i][0]-86,P[i][1],172,184,'class="inb"')}</g></g>`)+`<g transform="translate(1127 390) scale(1.059)"><g clip-path="url(#kf)">${im('koshyk',0,0,477,491,'preserveAspectRatio="none"')}</g></g></g>`;return}
+ if(step===6){stage('board');board(s);return}
+ if(step<9){const vn=vesOf(s),V=VES[vn];stage('bowl',vn);const z=s.sauce!=null&&SAUCE[s.sauce][1],f=s.fin!=null&&FINW[s.fin][1],nz=z&&!had.includes('z'+s.sauce),nf=f&&!had.includes('f'+s.fin);
+  const o=toss(s,V[1],V[2],V[3],1.12,0,V[4],V[5]);let h='';
+  if(z){const dz=s.dish==='napii'?'':'M'+Array.from({length:150},(_,i)=>{const u=i/149*2-1,r=Math.sqrt(1-u*u*.93);return (1165+u*205+Math.cos(i*.42)*14).toFixed(0)+' '+(455+Math.sin(i*.42)*r*(150+Math.sin(i*.9)*22)).toFixed(0)}).join('L'),dr=s.dish==='napii'?[]:[[1010,480],[1072,628],[1330,500],[1248,655],[1120,330],[1222,300],[1165,655],[1352,560]];
+   h+=o+`<g transform="translate(${V[1]} ${V[2]}) scale(${V[4]*V[3]/250} ${V[5]*V[3]/250}) translate(-1165 -455)"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${dz}" transform="translate(2 4)" stroke="#4a2408" stroke-width="7" opacity=".28"/><path d="${dz}" stroke="${z}" stroke-width="7" opacity=".9"/><path d="${dz}" transform="translate(-1 -1.5)" stroke="#fff" stroke-width="1.6" opacity=".55"/></g>`+dr.map(([x,y],i)=>`<ellipse cx="${x}" cy="${y}" rx="${6+i%3*2}" ry="${5+i%3*1.5}" fill="${z}" opacity=".9"/><circle cx="${x-2}" cy="${y-2}" r="1.8" fill="#fff" opacity=".7"/>`).join('')+'</g>'+``;
+   if(nz&&step===7)h+=`<g class="jug"><path d="M1236 226Q1200 300 1190 470" stroke="${z}" stroke-width="13" fill="none" stroke-linecap="round"/><g transform="rotate(-40 1455 230)">${im((n=>LIQ.test(n)?n:['med','oliya','balzam','oranzh','vershky','pesto'][s.sauce])(photoOf(chef(s).sauce.p[0])||''),1290,50,330,360)}</g></g>`}
+  else h+=o;
+  if(f)h+=Array.from({length:34},(_,i)=>{const a=i*2.4,r=30+i*47%215;return `<path class="${nf?'drop':''}" style="animation-delay:${i%7*.06}s" d="M0-9L3-3 9 0 3 3 0 9-3 3-9 0-3-3Z" transform-origin="0 0" fill="${i%3?f:'#fff3c4'}" stroke="#a87a1e" stroke-width=".8" transform="translate(${Math.round(1165+Math.cos(a)*r)} ${Math.round(465+Math.sin(a)*r*.95)})"/>`}).join('').replace(/<path class="(.*?)" style="(.*?)"(.*?) transform="(.*?)"\/>/g,'<g transform="$4"><path class="$1" style="$2"$3/></g>');
+  if(z)had.push('z'+s.sauce);if(f)had.push('f'+s.fin);$('#act').innerHTML=h;return}
+ if(!open){const fresh=s.dish==='napii'?!stage('klosh'):stage('tab');if(fresh&&s.dish!=='napii')$('#act').innerHTML=toss(s,1250,505,205,.86,1)+im('kovpak',850,150,800,599,'class="cover"');return}
+ if(stage('dish',s.dish))$('#act').innerHTML=im('kovpak',771,120,860,644,'class="dome"')}
+const scene=()=>view(S,S.step,S.open);
+function spark(){party();if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const c=['#ffd76a','#fff3c4','#c8922e','#e2455a','#fff'];
+ $('#sparks').innerHTML=Array.from({length:54},(_,i)=>`<circle cx="1200" cy="480" r="${5+i%6}" fill="${c[i%5]}" style="--x:${Math.round(Math.cos(i*2.4)*(150+i*61%340))}px;--y:${-Math.round(120+i*73%400)}px;animation-delay:${1+i%9*.05}s"/>`).join('')}
+// Підвантажуємо фото заздалегідь, щоб кроки не чекали на мережу
+const warm=l=>l.forEach(n=>{new Image().src=IMG(n)});
+
+/* ============ СВЯТО: гірлянда, сніг, золотий дощ ============ */
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+function garland(){const w=innerWidth, n=Math.max(2,Math.round(w/300)), sw=w/n, C=['#ff3b4e','#ffc83d','#35c46a','#4aa3ff','#ff8a2a'];let d='M0 6',b='',k=0;
+ for(let i=0;i<n;i++){const x=i*sw,dep=34+i%2*10;d+=`Q${x+sw/2} ${6+dep*2} ${x+sw} 6`;const m=Math.round(sw/50);
+  for(let j=0;j<m;j++){const u=(j+.5)/m,px=x+u*sw,py=6+4*dep*u*(1-u),a=(u-.5)*26;b+=`<g transform="translate(${px.toFixed(1)} ${py.toFixed(1)}) rotate(${(-a).toFixed(1)})"><rect x="-3.5" y="0" width="7" height="7" rx="1.5" fill="#2b3a2f"/><g class="lb" style="--d:${k%4*-.4}s;color:${C[k%5]}"><circle cy="16" r="19" fill="url(#lg${k%5})"/><path d="M0 6C7 8 8 17 0 25-8 17-7 8 0 6Z" fill="currentColor"/><path d="M-2.5 11Q-4 15-2 19" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" opacity=".85"/></g></g>`;k++}}
+ $('#garl').innerHTML=`<svg width="${w}" height="110" viewBox="0 0 ${w} 110"><defs>${C.map((c,i)=>`<radialGradient id="lg${i}"><stop offset="0" stop-color="${c}" stop-opacity=".85"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`).join('')}</defs><path d="${d}" fill="none" stroke="#1d2b22" stroke-width="3"/><path d="${d}" fill="none" stroke="#5d7a63" stroke-width="1" transform="translate(0 -1)"/>${b}</svg>`}
+// Сніг: дальній шар летить за карткою, ближній — кілька великих сніжинок перед усім
+const snowB=$('#snowB'),snowF=$('#snowF'),kb=snowB.getContext('2d'),kf=snowF.getContext('2d');let SW=0,SH=0,dpr=1,fl=[],near=[],gold=[],tick0=0,wind=0;
+const flake=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.translate(32,32);x.strokeStyle='#fff';x.lineWidth=3;x.lineCap='round';x.shadowColor='#9fd0ff';x.shadowBlur=5;for(let i=0;i<6;i++){x.rotate(Math.PI/3);x.beginPath();x.moveTo(0,0);x.lineTo(0,-26);x.moveTo(0,-12);x.lineTo(7,-19);x.moveTo(0,-12);x.lineTo(-7,-19);x.moveTo(0,-19);x.lineTo(5,-24);x.moveTo(0,-19);x.lineTo(-5,-24);x.stroke()}return c})();
+const rnd=(a,b)=>a+Math.random()*(b-a);
+function fit(){dpr=Math.min(1.5,devicePixelRatio||1);SW=innerWidth;SH=innerHeight;for(const c of [snowB,snowF]){c.width=SW*dpr;c.height=SH*dpr}
+ const n=Math.round(Math.min(150,SW*SH/7500));fl=Array.from({length:n},()=>({x:rnd(0,SW),y:rnd(0,SH),r:rnd(1.2,4.2),v:rnd(24,70),p:rnd(0,6),k:Math.random()<.3}));near=Array.from({length:SW<900?5:9},()=>({x:rnd(0,SW),y:rnd(0,SH),r:rnd(13,24),v:rnd(45,80),p:rnd(0,6)}));garland()}
+function party(){document.body.classList.add('party');setTimeout(()=>document.body.classList.remove('party'),9000);if(calm.matches)return;
+ gold=Array.from({length:SW<900?90:190},(_,i)=>({x:rnd(0,SW),y:rnd(-SH*1.3,-10),r:rnd(4,11),v:rnd(150,330),p:rnd(0,6),w:rnd(2,6),c:['#ffd45c','#fff1b8','#e2a52e','#ff5468','#fff','#5fd08a'][i%6],s:i%3}))}
+function paint(t){const dt=Math.min(.05,(t-tick0)/1000||0);tick0=t;wind=Math.sin(t/4200)*16;kb.setTransform(dpr,0,0,dpr,0,0);kf.setTransform(dpr,0,0,dpr,0,0);kb.clearRect(0,0,SW,SH);kf.clearRect(0,0,SW,SH);
+ const go=(o,m)=>{o.y+=o.v*dt;o.x+=(wind+Math.sin(t/900+o.p)*14)*dt*(o.v/45);if(o.y>SH+m){o.y=-m;o.x=rnd(0,SW)}if(o.x>SW+m)o.x=-m;if(o.x<-m)o.x=SW+m};
+ kb.fillStyle='#fff';for(const o of fl){go(o,10);kb.globalAlpha=.55+o.r/12;if(o.k){const s=o.r*5;kb.save();kb.translate(o.x,o.y);kb.rotate(t/2600+o.p);kb.drawImage(flake,-s/2,-s/2,s,s);kb.restore()}else{kb.beginPath();kb.arc(o.x,o.y,o.r*.8,0,7);kb.fill()}}
+ for(const o of near){go(o,30);kf.save();kf.globalAlpha=.34;kf.translate(o.x,o.y);kf.rotate(t/3400+o.p);kf.drawImage(flake,-o.r,-o.r,o.r*2,o.r*2);kf.restore()}
+ if(gold.length){for(const o of gold){o.y+=o.v*dt;o.x+=Math.sin(t/500+o.p)*30*dt;const f=Math.cos(t/160*o.w/4+o.p);kf.save();kf.translate(o.x,o.y);kf.rotate(o.p+t/700);kf.scale(f,1);kf.fillStyle=o.c;kf.beginPath();if(o.s)kf.rect(-o.r/2,-o.r*.8,o.r,o.r*1.6);else for(let i=0;i<10;i++){const a=i*Math.PI/5,q=i%2?o.r*.45:o.r*1.1;kf.lineTo(Math.sin(a)*q,-Math.cos(a)*q)}kf.fill();kf.restore()}gold=gold.filter(o=>o.y<SH+20)}
+ if(!calm.matches)requestAnimationFrame(paint)}
+addEventListener('resize',fit);fit();requestAnimationFrame(paint);
+
+/* ============ КЕРУВАННЯ ВЕДУЧОЇ ============
+   Працює на сайті GitHub, де поруч лежить config.js. Екран ведучої передає лише номер кроку,
+   учасники — лише «на якому я кроці й чи готово». Імена та вибір нікуди не надсилаються. */
+if(location.hash)history.replaceState(null,'',location.pathname);
+const CFG=null, LIVE=!!CFG?.ROOM&&!(CFG.FREE_FROM&&Date.now()>=new Date(CFG.FREE_FROM+'T00:00'));
+const NET=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'], TOP_='smakui/'+(CFG?.ROOM||'')+'/';
+const myId=Math.random().toString(36).slice(2,10), onHost=()=>location.hash==='#veducha'||location.hash==='#suflior', prompt_=()=>location.hash==='#suflior';
+let hs=null, links=[], solo=false, late=false, isHost=false, runId=0, free=false, adopted=false; const peers=new Map();
+const online=()=>links.some(c=>c.connected), fresh=()=>hs&&Date.now()-hs.at<12*3600e3;
+const top_=()=>!LIVE||solo?99:!fresh()?-1:hs.free?99:hs.step>=8?Math.max(9,hs.step):hs.step;
+const canGo=()=>S.step+1<=top_(), canOpen=()=>!LIVE||solo||(fresh()&&(hs.free||hs.step>=9));
+const isDone=()=>S.step>8?S.open:!!STEPS[S.step].ok();
+const send=(t,o,retain)=>links.forEach(c=>{if(c.connected)c.publish(TOP_+t,JSON.stringify(o),{qos:0,retain:!!retain})});
+const tell=()=>{if(LIVE&&!onHost())send('here',{id:myId,step:S.step,done:isDone()})};
+const command=()=>{if(!LIVE||!isHost||!adopted)return;hs={step:HOST[host].st,slide:host,free,run:runId,ts:Date.now(),at:Date.now()};send('state',hs,true);netBar()};
+function connect(){if(!LIVE||!window.mqtt)return;
+ links=NET.map(u=>{const c=window.mqtt.connect(u,{clientId:'sm_'+myId+Math.random().toString(36).slice(2,6),reconnectPeriod:4000,connectTimeout:9000,keepalive:30});
+  c.on('connect',()=>{c.subscribe(TOP_+(onHost()?'#':'state'));tell();refresh();setTimeout(()=>{if(isHost&&!adopted)adopt()},2500)});c.on('close',refresh);c.on('error',()=>{});
+  c.on('message',(t,p)=>{let d;try{d=JSON.parse(typeof p==='string'?p:new TextDecoder().decode(p))}catch(e){return}if(!d)return;
+   if(t===TOP_+'here'){if(typeof d.id==='string'&&d.id.length<20&&peers.size<900){peers.set(d.id,{step:+d.step||0,done:!!d.done,at:Date.now()});netBar()}return}
+   if(t!==TOP_+'state'||!Number.isInteger(d.step)||d.step<0||d.step>9||!(d.slide>=0&&d.slide<HOST.length)||(hs&&(d.ts<hs.ts||(d.ts===hs.ts&&d.at<=hs.at))))return;
+   const old=top_();hs=d;
+   if(isHost&&onHost()){if(adopted&&(d.slide!==host||!!d.free!==free||d.run!==runId)){host=d.slide;free=!!d.free;runId=d.run;left=HOST[host].m*60;drawHost()}return}
+   obey(old)});return c})}
+// Нова сесія ведучої починає гру спочатку; відкритий крок сам переводить тих, хто вже готовий
+function obey(old){if(onHost())return;
+ if(S.run!==hs.run){const again=S.step>0;if(again)S={...NEW(),name:S.name};S.run=hs.run;persist();if(again){draw();scrollTo({top:0});return}}
+ if(S.step<9&&S.step===old&&S.step<hs.step&&isDone()&&canGo())move(1);else refresh()}
+function adopt(){adopted=true;const o=hs&&Date.now()-hs.at<3*3600e3?hs:null;if(o){host=o.slide??0;runId=o.run;free=!!o.free;left=HOST[host].m*60}else runId=Date.now();if(onHost())drawHost();command()}
+function refresh(){if(!LIVE)return;if(onHost())return netBar();const w=$('#wait');if(!w)return;const g=$('#next')||$('#open'), end=S.step>8, done=end||isDone(), go=end?canOpen():canGo();
+ if(g){g.disabled=!done||!go;g.classList.toggle('hold',done&&!go)}
+ w.hidden=go;if(go)return;
+ const h=!online()?(late?'<b>Немає зв’язку з ведучою.</b> Перевірте інтернет і оновіть сторінку. <button class="ghost" id="alone">Продовжити самостійно</button>':'З’єднуємося з ведучою…'):!fresh()?'Свято ось-ось почнеться. Наступний крок відкриє ведуча.':end?'Не підглядайте! Кришку піднімемо всі разом, за командою ведучої.':HOST[hs.slide]?.live?'<b>Екстрене включення!</b> Дивіться на екран ведучих і відповідайте в чат.':done?'<b>Готово!</b> Чекаємо, поки ведуча відкриє наступний крок.':'Обирайте спокійно: далі підемо всі разом.';
+ if(w.dataset.h!==h){w.dataset.h=h;w.innerHTML=h}}
+function netBar(){const b=$('#net');if(!b)return;const now=Date.now();let n=0,r=0;for(const [k,p] of peers){if(now-p.at>50e3){peers.delete(k);continue}n++;const at=HOST[host].st;if(p.step>at||(p.step===at&&p.done))r++}
+ b.className=online()?'on':'';b.innerHTML=online()?`Учасників: <b>${n}</b>, готові: <b>${r}</b>`:'Немає зв’язку';const f=$('#hf');if(f)f.textContent=free?'Повернути керування':'Відкрити всі кроки'}
+async function checkCode(v){const h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(CFG.ROOM+':'+v.trim())))].map(x=>x.toString(16).padStart(2,'0')).join('');return h===CFG.HOST}
+const gate=()=>`<h1>Екран ведучої</h1><p class="lead">Введіть код, щоб керувати кроками гри.</p><label for="code">Код ведучої<input id="code" type="text" inputmode="numeric" autocomplete="off" maxlength="20"></label><p id="cerr" class="lead" role="status"></p><div class="nav"><button class="go" id="enter">Увійти</button><button class="ghost" id="hx">Я учасник</button></div>`;
+async function enter(){if(await checkCode($('#code').value)){try{localStorage.setItem(KEY+'-host',CFG.ROOM)}catch(e){}isHost=true;drawHost();setTimeout(()=>{if(!adopted&&online())adopt()},1500)}else $('#cerr').textContent='Код не підійшов. Спробуйте ще раз.'}
+let sure=0;
+function restart(b){if(Date.now()-sure>4000){sure=Date.now();b.textContent='Точно?';setTimeout(()=>{if(b.isConnected)b.textContent='З нуля'},4000);return}
+ sure=0;b.textContent='З нуля';runId=Date.now();free=false;host=0;run=false;left=HOST[0].m*60;adopted=true;drawHost();command()}
+if(LIVE){try{isHost=!!CFG.DEMO||localStorage.getItem(KEY+'-host')===CFG.ROOM}catch(e){}
+ setInterval(()=>{tell();if(isHost&&adopted&&onHost()&&hs){hs={...hs,at:Date.now()};send('state',hs,true)}refresh()},12000);setTimeout(()=>{late=true;refresh()},18000);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden){tell();refresh()}})}
+
+/* ============ КРОКИ УЧАСНИКА ============ */
+const jars=(k,list)=>`<div class="jars">${ORDER[k].map(i=>{const j=jarOf(k,i),l=LAB[j].map(n=>n*100);return `<button data-k="${k}" data-v="${i}"><img src="${IMG('b'+j)}" alt=""><span style="left:${l[0]}%;top:${l[1]}%;width:${l[2]}%;height:${l[3]}%;--f:${(l[2]/Math.max(...list[i][k==='base'?1:0].split(' ').map(w=>w.length))/.6).toFixed(1)}cqw">${list[i][k==='base'?1:0]}</span></button>`}).join('')}</div>`;
+const STEPS=[
+ {h:'Смакуй 2027!',p:'Новий рік — не за готовим рецептом. Станьте шефкухарем власного щасливого року. Замість продуктів обирайте те, чим хочете його наповнити. Наприкінці під срібною кришкою буде справжній рецепт для новорічного столу.',
+  b:()=>`<label for="name">Як вас звати, шефе?<input id="name" maxlength="40" autocomplete="off" placeholder="Ім’я або ім’я та по батькові"></label>`,ok:()=>S.name.trim(),go:'До кухні'},
+ {h:'Що вам найбільше смакує?',p:'Уявіть новорічний стіл. До чого рука тягнеться першою?',b:()=>`<div class="plates">${Object.keys(DISH).map(k=>`<button data-k="dish" data-v="${k}">${pic(k)}<b>${DISH[k].t}</b><small>${DISH[k].sub}</small></button>`).join('')}</div>`,ok:()=>S.dish},
+ {h:'Ревізія холодильника',p:'Що простояло тут увесь 2026-й і час викинути? Оберіть до п’яти.',b:()=>`<div class="fridge">${OUT.map((x,i)=>`<button data-k="out" data-v="${i}">${x[0]}</button>`).join('')}</div>`,ok:()=>S.out.length,go:'Викинути'},
+ {h:'Основа вашого року',p:'Чого у 2027-му має бути найбільше? Оберіть одну баночку. Що всередині насправді, дізнаєтеся наприкінці.',b:()=>jars('base',BASE),ok:()=>S.base!=null,go:()=>INTO[vesOf(S)]},
+ {h:'На щодень',p:'Що має бути поруч щодня? Оберіть від однієї до трьох баночок.',b:()=>jars('e',E),ok:()=>S.e.length,go:'У кошик'},
+ {h:'Для душі',p:'А тепер те, від чого очі світяться. Знову від однієї до трьох.',b:()=>jars('s',L),ok:()=>S.s.length,go:'У кошик'},
+ {h:'Наріжмо як слід',p:'На дошці те, що було в ваших баночках. Впізнали? Беріть ніж: натискайте кнопку або просто дошку.',b:()=>`<p class="cnt" id="cc"></p><div><button class="ghost" id="cutb" style="font-size:21px;padding:16px 34px">Різати</button></div>`,ok:()=>S.cut>=CHOPS*toCut(S).length,go:()=>POUR[vesOf(S)]},
+ {h:'Приправа з характером',p:'Одна дрібка, яка змінить увесь смак. У кожній баночці заховано передбачення на рік.',b:()=>jars('sauce',SAUCE),ok:()=>S.sauce!=null,go:'Приправити'},
+ {h:'Останній штрих',p:'Чим прикрасите свій 2027-й?',b:()=>jars('fin',FINW),ok:()=>S.fin!=null,go:'Накрити кришкою'}];
+const MAX={out:5,e:3,s:3};
+function sync(){
+ panel.querySelectorAll('[data-k]').forEach(b=>{const v=S[b.dataset.k];b.setAttribute('aria-pressed',Array.isArray(v)?v.includes(+b.dataset.v):String(v)===b.dataset.v)});
+ const sy=$('#say');if(sy){const x=S.step===1?S.dish&&`<b>${DISH[S.dish].t}.</b> ${CHAR[S.dish]}`:S.sauce!=null&&`<b>Ваше передбачення.</b> ${PRED[S.sauce]}`;sy.hidden=!x;if(x&&sy.innerHTML!==x)sy.innerHTML=x}const cc=$('#cc');if(cc){const l=toCut(S).length,n=Math.min(l,Math.floor(S.cut/CHOPS));cc.textContent=n>=l?'Готово! Усе нарізано.':l>1?`Продукт ${n+1} із ${l}`:'Ще кілька рухів ножем';$('#cutb').disabled=n>=l}$('#scene').classList.toggle('tap',S.step===6&&!location.hash);
+ const g=$('#next');if(g)g.disabled=!STEPS[S.step].ok();scene();persist();refresh();tell()}
+function demo(){const on=location.hash==='#pokaz';let d=$('#pokaz');if(!on){d?.remove();return false}if(d)return true;
+ d=document.createElement('div');d.id='pokaz';d.innerHTML='<div class="ph"><b>Як це працює.</b> <span>Ліворуч ваш екран, праворуч телефон учасника. Впишіть ім’я на телефоні, а потім натисніть червону кнопку «Далі» на екрані ведучої.</span> <a class="ghost" href="#">Закрити показ</a></div><div class="fr"><div class="f1"><iframe title="Екран ведучої" src="demo.html?v#veducha"></iframe></div><div class="f2"><iframe title="Телефон учасника" src="demo.html?u"></iframe></div></div>';
+ document.body.append(d);const fitF=()=>{if(!d.isConnected)return;for(const [q,w,h] of [['.f1',1366,768],['.f2',390,800]]){const b=d.querySelector(q),f=b.firstChild,k=Math.min(b.clientWidth/w,b.clientHeight/h);f.style.cssText=`width:${w}px;height:${h}px;transform:translate(-50%,-50%) scale(${k})`}};fitF();addEventListener('resize',fitF);return true}
+addEventListener('message',e=>{if(!e.data?.smakui)return;document.querySelectorAll('#pokaz iframe').forEach(f=>f.contentWindow.postMessage(e.data,'*'))});
+function draw(){
+ if(!LIVE&&demo())return;
+ if(onHost())return drawHost();
+ $('.bar')?.remove();document.body.classList.remove('hosting');titul(0);$('#book')?.remove();
+ if(S.step>8)return drawEnd();
+ const t=STEPS[S.step];if(S.step>1)warm(['klosh','kovpak','knyha',VES[vesOf(S)][0],'nizh','stil','skatert','doshka',...S.dish?['d-'+S.dish]:[]]);
+ panel.innerHTML=`<div class="dots" role="img" aria-label="Крок ${S.step+1} із 9">${STEPS.map((_,i)=>`<i class="${i<=S.step?'on':''}"></i>`).join('')}</div>${S.step?`<h2>${t.h}</h2>`:`<h1>${t.h}</h1>`}<p class="lead">${t.p}</p>${S.step===1||S.step===7?'<p class="oracle" id="say" role="status" hidden></p>':''}${t.b()}<div class="nav stick"><button class="go" id="next">${(t.go?.call?t.go():t.go)||'Далі'}</button>${S.step?'<button class="ghost" id="back">Назад</button>':''}${LIVE?'<p class="wait" id="wait" role="status" hidden></p>':''}</div>`;
+ const n=$('#name');if(n){n.value=S.name;n.oninput=()=>{S.name=n.value;sync()};n.onkeydown=e=>{if(e.key==='Enter'&&S.name.trim())move(1)}}
+ sync()}
+function move(d){if(d>0&&!canGo())return;S.step+=d;draw();if(scrollY>panel.offsetTop)scrollTo({top:small.matches?panel.offsetTop-20:0})}
+const recBody={
+ ing:r=>`<ul>${r.ing.map(x=>`<li><span>${x[0]}${x[2]?`<em>${x[2]}</em>`:''}</span><span>${x[1].replace(/(\d) (?=\S)/g,'$1\u00a0').replace(/(ст\.|ч\.) л/g,'$1\u00a0л')}</span></li>`).join('')}</ul>`,
+ steps:(l,n=1)=>`<ol start="${n}">${l.map(x=>`<li>${x}</li>`).join('')}</ol>`,
+ rules:r=>`<ul class="rl">${r.rules.map(x=>`<li><span><em>Викинули: ${x[0].toLowerCase()}</em>${x[1]}</span></li>`).join('')}</ul>`,
+ head:r=>`<div><p>Шефкухар ${esc(S.name.trim())}</p><h2 class="ttl">${r.title}</h2><p>${r.D.yield}, ${r.time}</p></div>`,
+ cap:'<p class="note">Фото для натхнення: у вашій страві будуть ваші продукти.</p>',
+ warn:'<p class="note">Перед святом перевірте, чи немає в гостей алергії на ці продукти. Якщо під час готування пролунає тривога, вимкніть плиту й духовку та йдіть в укриття. Страва зачекає.</p>'};
+const slotsOf=()=>[['base',S.base],...up(S.e).map(i=>['e',i]),...up(S.s).map(i=>['s',i]),['sauce',S.sauce],['fin',S.fin]];
+function drawEnd(){
+ scene();persist();
+ if(!S.open){panel.innerHTML=`<h1>Страва готова</h1><p class="lead">Усе, що ви обрали, перетворилося на справжні продукти. ${esc(S.name.trim())}, піднімайте кришку!</p><div class="nav"><button class="go" id="open">Підняти кришку</button><button class="ghost" id="back">Назад</button>${LIVE?'<p class="wait" id="wait" role="status" hidden></p>':''}</div>`;refresh();tell();return}
+ const r=recipe(), slots=slotsOf();
+ panel.innerHTML=`<h2>Ось що було в баночках</h2><p class="lead">Ваш рецепт — № ${num(r.no)} з ${num(TOTAL)} можливих. Такого, найімовірніше, більше ні в кого немає.</p>
+ <p class="wideonly"><b class="ttl">${r.title}</b></p><ul class="flips">${r.parts.map(([w,c,p],i)=>`<li style="--i:${i}"><img src="${IMG(photoOf(p[0])||'b'+jarOf(...slots[i]))}" alt=""><div><b>${w}</b><strong>${p[0]}</strong><small>${p[3]}</small></div></li>`).join('')}</ul>
+ <article class="card rec"><div class="pic">${pic(S.dish,1)}</div><div class="in">${recBody.head(r)}${recBody.cap}
+ <h3>Продукти</h3>${recBody.ing(r)}<h3>Як готувати</h3>${recBody.steps(r.steps)}<h3>Правила вашої кухні</h3>${recBody.rules(r)}<h3>Передбачення</h3><p>${r.pred}</p><p class="wish">${r.wish}</p>${recBody.warn}</div></article>
+ <div class="nav stick endnav"><button class="go wideonly" id="read">Відкрити книгу рецептів</button><button class="go" id="img">Картка на пам’ять</button><button class="ghost" id="rename">Інша назва</button><button class="ghost" id="copy">Скопіювати рецепт</button><button class="ghost" id="again">Приготувати іншу</button></div>`}
+
+/* ============ КНИГА РЕЦЕПТІВ ============ */
+let leaf=0;
+const fitPages=b=>b.querySelectorAll('.pg').forEach(p=>{let f=innerWidth>1500?25:innerWidth<700?16:20;do p.style.fontSize=f+'px';while(p.scrollHeight>p.clientHeight+1&&(f-=.5)>=13)});
+function book(){
+ const r=recipe(), slots=slotsOf();
+ // ділимо кроки так, щоб сторінки були однаково повні
+ let cutAt=1,sum=0;const all=r.steps.join('').length;for(const [i,x] of r.steps.entries()){sum+=x.length;if(sum<=all*.52)cutAt=i+1}
+ const L=[[`<div class="pic">${pic(S.dish,1)}</div>${recBody.head(r)}<p class="note">Рецепт № ${num(r.no)} з ${num(TOTAL)}</p>${recBody.cap}`,`<h3>Продукти</h3>${recBody.ing(r)}`],
+  [`<h3>Як готувати</h3>${recBody.steps(r.steps.slice(0,cutAt))}`,recBody.steps(r.steps.slice(cutAt),cutAt+1)],
+  [`<h3>Правила вашої кухні</h3>${recBody.rules(r)}<h3>Передбачення</h3><p>${r.pred}</p>`,`<h3>Ваш рік на смак</h3><div class="got">${r.parts.map((p,i)=>`<img src="${IMG(photoOf(p[2][0])||'b'+jarOf(...slots[i]))}" alt="${p[2][0]}">`).join('')}</div><p class="wish">${r.wish}</p>${recBody.warn}`]];
+ leaf=Math.max(0,Math.min(leaf,L.length-1));let b=$('#book');if(!b){b=document.createElement('div');b.id='book';b.setAttribute('role','dialog');b.setAttribute('aria-label','Книга рецептів');document.body.append(b)}
+ b.innerHTML=`<div class="bk rec">${L[leaf].map(x=>`<section class="pg" tabindex="0">${x}</section>`).join('')}</div><div class="nav"><button class="ghost" id="lp" ${leaf?'':'disabled'}>Попередня</button><span>${leaf+1} із ${L.length}</span><button class="ghost" id="ln" ${leaf<L.length-1?'':'disabled'}>Наступна</button><button class="ghost" id="lx">Закрити книгу</button></div>`;
+ fitPages(b);
+ $(leaf<L.length-1?'#ln':'#lx').focus({preventScroll:true})}
+
+/* ============ КНИГА РЕЦЕПТІВ НА ЕКРАНІ ВЕДУЧИХ ============
+   Випадкові рецепти, потім сторінка зі знаком питання й привітання. Вибір колег сюди не потрапляє. */
+let hb=null;
+const rndOf=n=>Math.floor(Math.random()*n), pickSome=(n,k)=>{const s=new Set;while(s.size<k)s.add(rndOf(n));return [...s]};
+const spec=dish=>({...NEW(),dish,out:pickSome(OUT.length,3),base:rndOf(BASE.length),e:pickSome(E.length,1+rndOf(2)),s:pickSome(L.length,1+rndOf(2)),sauce:rndOf(6),fin:rndOf(6),nm:rndOf(9)});
+const withS=(s,f)=>{const o=S;S=s;try{return f()}finally{S=o}};
+function hbPages(p){
+ if(p==='cover')return [`<div class="cov"><h2>Книга рецептів</h2><p>освітянської родини Лисичанщини</p><p class="yr">2027</p></div>`,`<h3>Що сьогодні готували</h3><div class="got">${Object.keys(DISH).map(k=>`<img class="rnd" src="${IMG('m-'+k)}" alt="${DISH[k].t}">`).join('')}</div>`];
+ if(p==='ask')return [`<div class="frm"><b>?</b><span>Тут буде ваше фото</span></div>`,`<h2>А це ваш рецепт</h2><p class="ln">Шефкухар</p><p class="ln">Страва</p><p class="ln">Головний інгредієнт щастя</p><p class="note">Приготуйте свою страву, сфотографуйте й надішліть нам. Сторінка чекає саме на вас!</p>`];
+ if(p==='end')return [`<div class="pic"><img src="${IMG('start')}" alt="Новорічна кухня з ялинкою"></div><p class="wish">Нехай основою 2027 року стане мир!</p>`,`<div class="cov"><h2>З Новим 2027 роком!</h2><p>Смакуйте життя, додавайте щастя за смаком і бережіть себе!</p></div>`];
+ return withS(p,()=>{const r=recipe();return [`<div class="pic">${pic(p.dish,1)}</div><h2>${r.title}</h2><p class="note">${r.D.yield}, ${r.time}</p><p class="wish">${r.wish}</p>`,`<h3>Що в ній</h3>${recBody.ing(r)}`]})}
+function hbOpen(){const d=Object.keys(DISH).sort(()=>Math.random()-.5);hb={i:0,L:['cover',...d.map(spec),'ask','end']};hbDraw()}
+function hbGo(n){const m=hb.i+n;if(m<0||m>=hb.L.length)return;hb.i=m;turnPage(n,hbDraw,1150,()=>{if(hb?.L[hb.i]==='end'){party();fanfare()}})}
+function hbDraw(){let b=$('#book');if(!b){b=document.createElement('div');b.id='book';b.setAttribute('role','dialog');b.setAttribute('aria-label','Книга рецептів');document.body.append(b)}
+ const p=hb.L[hb.i], last=hb.i===hb.L.length-1;
+ b.innerHTML=`<div class="bk rec">${hbPages(p).map(x=>`<section class="pg" tabindex="0">${x}</section>`).join('')}</div><div class="nav"><button class="ghost" id="lp" ${hb.i?'':'disabled'}>Попередня</button><button class="ghost" id="ln" ${last?'disabled':''}>Наступна</button>${typeof p==='object'?'<button class="ghost" id="hbr">Інший навмання</button>':''}${hb.L.indexOf('ask')>hb.i?'<button class="ghost" id="hbq">До знака питання</button>':''}<button class="ghost" id="lx">Закрити книгу</button></div>`;
+ fitPages(b);$(last?'#lx':'#ln').focus({preventScroll:true})}
+
+/* ============ РАЗОМ: екран ведучої й рецепт гостя поруч (адреса ?razom) ============
+   Праворуч справжній учасник зі своєю пам'яттю, ліворуч звичайний екран ведучої. */
+const RAZOM=location.search==='?razom', GIST=location.search==='?gist', FRAMED=self!==top;
+if(GIST)document.body.classList.add('gist');
+function razom(){
+ const d=document.createElement('div');d.id='razom';const here=location.pathname;
+ d.innerHTML=`<div class="fr"><div class="f1"><iframe title="Екран ведучої" src="${here}#veducha" allow="autoplay"></iframe></div><div class="f2"><iframe title="Рецепт гостя" src="${here}?gist" allow="autoplay"></iframe></div></div><div class="rz" role="group" aria-label="Що показувати"><button class="ghost" data-m="both">Обидва екрани</button><button class="ghost" data-m="guest">Рецепт гостя на весь екран</button><button class="ghost" data-m="host">Лише ведуча</button><button class="go" id="rn" hidden>Далі</button><a class="ghost" href="${here}#veducha">Закрити</a></div>`;
+ document.body.append(d);document.body.style.overflow='hidden';
+ const [h,g]=d.querySelectorAll('iframe');let m='both';
+ const fit=()=>{const L=[[h,m!=='guest'],[g,m!=='host']];for(const [f,on] of L)f.parentNode.hidden=!on;
+  for(const [f,on] of L){if(!on)continue;const b=f.parentNode,w=m!=='both'?Math.max(b.clientWidth,1000):f===h?1120:430,k=b.clientWidth/w;f.style.cssText=`width:${w}px;height:${b.clientHeight/k}px;transform:scale(${k})`}};
+ const set=x=>{m=x;d.dataset.m=x;d.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===x));$('#rn').hidden=x!=='guest';fit()};
+ d.addEventListener('click',e=>{const b=e.target.closest('button');if(b?.dataset.m)set(b.dataset.m);if(b?.id==='rn')h.contentDocument.querySelector('#hn')?.click()});
+ new ResizeObserver(fit).observe(d.querySelector('.fr'));set('both')}
+/* ============ ГОРТАННЯ: аркуш згинається й перевертається через корінець ============ */
+let flipStop=null;
+const BKX=[.152,.5,.85], BKY=[.102,.895], SEG=9;
+function rustle(d){if(!song||!AC)return;const n=Math.floor(AC.sampleRate*d),b=AC.createBuffer(1,n,AC.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++){const p=i/n;c[i]=(Math.random()*2-1)*Math.sin(Math.PI*p)**2*(.55+.45*Math.sin(p*46))}
+ const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=b;f.type='bandpass';f.frequency.value=2600;f.Q.value=.6;g.gain.value=.3;s.connect(f);f.connect(g);g.connect(AC.destination);s.start()}
+function turnPage(dir,draw,ms=1150,done){
+ flipStop?.();const old=[...document.querySelectorAll('#book .bk>.pg')].map(x=>x.cloneNode(true));draw();
+ const bk=$('#book .bk'),now=bk?[...bk.querySelectorAll(':scope>.pg')]:[];
+ if(old.length<2||now.length<2||matchMedia('(prefers-reduced-motion:reduce)').matches||matchMedia('(max-width:700px) and (orientation:portrait)').matches){done?.();return}
+ const side=(x,k)=>{const c=x.cloneNode(true);c.classList.remove('l','r');c.classList.add(k);c.removeAttribute('tabindex');return c};
+ // на аркуші: спереду права сторінка, на звороті ліва
+ const front=side(dir>0?old[1]:now[1],'r'),back=side(dir>0?now[0]:old[0],'l'),cover=now[dir>0?0:1],stay=side(old[dir>0?0:1],dir>0?'l':'r');
+ const W=bk.clientWidth,H=bk.clientHeight,w=W*(BKX[2]-BKX[1])/SEG,h=H*(BKY[1]-BKY[0]),top=H*BKY[0];
+ cover.style.visibility='hidden';const fl=document.createElement('div');fl.className='fl';fl.setAttribute('aria-hidden','true');
+ fl.append(stay);const sh=document.createElement('div');sh.className='fsh';sh.style.cssText=`top:${top}px;height:${h}px;left:${W*BKX[0]}px;width:${W*(BKX[2]-BKX[0])}px`;fl.append(sh);
+ const segs=[];let par=fl;
+ for(let i=0;i<SEG;i++){const s=document.createElement('div');s.className='sg';s.style.cssText=i?`left:${w}px;top:0;width:${w}px;height:${h}px`:`left:${W/2}px;top:${top}px;width:${w}px;height:${h}px`;
+  for(const [k,pg,x] of [['fa',front,W/2+i*w],['fb',back,W/2-(i+1)*w]]){const f=document.createElement('div'),n=document.createElement('div');f.className=k;n.className='in';n.style.cssText=`width:${W}px;height:${H}px;left:${-x}px;top:${-top}px`;n.append(pg.cloneNode(true));const d=document.createElement('i');f.append(n,d);s.append(f)}
+  par.append(s);par=s;segs.push(s)}
+ bk.append(fl);rustle(ms/1500);
+ let on=true;const t0=performance.now();
+ const pose=p=>{const e=p<.5?2*p*p:1-(1-p)*(1-p)*2,q=dir>0?e:1-e,bend=Math.sin(Math.PI*e)*62*dir,base=-180*q-bend*.42;let a=base;
+  segs.forEach((s,i)=>{const r=i?bend*.9/(SEG-1):base;if(i)a+=r;s.style.transform=`rotateY(${r}deg)`;const lit=Math.sin(Math.min(180,Math.max(0,-a))*Math.PI/180);s.children[0].lastChild.style.opacity=.34*lit;s.children[1].lastChild.style.opacity=.26*lit});
+  sh.style.opacity=Math.sin(Math.PI*e)*.55;sh.style.backgroundPosition=`${100-q*100}% 0`};
+ const end=()=>{if(!on)return;on=false;flipStop=null;fl.remove();cover.style.visibility=''};flipStop=end;pose(0);
+ const step=t=>{if(!on)return;if(!bk.isConnected){on=false;flipStop=null;return}const p=Math.min(1,(t-t0)/ms);pose(Math.max(0,p));if(p<1)requestAnimationFrame(step);else{end();done?.()}};requestAnimationFrame(step)}
+// можна натиснути просто на сторінку: права гортає вперед, ліва назад
+document.addEventListener('click',e=>{const b=e.target.closest?.('#book .bk');if(!b||String(getSelection()))return;const r=b.getBoundingClientRect();if(r.height>r.width)return;$(e.clientX>r.left+r.width/2?'#ln':'#lp')?.click()});
+
+/* ============ КАРТКА-КАРТИНКА ============ */
+const load=async n=>{try{return await createImageBitmap(await (await fetch(IMG(n))).blob())}catch(e){const i=new Image();i.src=IMG(n);try{await i.decode()}catch(_){return null}return i}};
+async function card(){
+ const r=recipe(), W=1086, P=100;
+ try{await Promise.all([document.fonts.load('40px "Yeseva One"','Їж'),document.fonts.load('700 30px Nunito','Їж')])}catch(e){}
+ const [fr,ph]=await Promise.all([load('lystivka'),load('d-'+S.dish)]);
+ const cv=document.createElement('canvas'), x=cv.getContext('2d');
+ const paint=H=>{let y=0;
+  const text=(t,f,c,lh,x0=P,w=W-2*P)=>{x.font=f;x.fillStyle=c;let l='';for(const q of t.split(' ')){const n=l?l+' '+q:q;if(l&&x.measureText(n).width>w){y+=lh;x.fillText(l,x0,y);l=q}else l=n}y+=lh;x.fillText(l,x0,y)};
+  const T='"Yeseva One",serif', N='Nunito,sans-serif', K='#173528', R='#a3132a';
+  x.fillStyle='#fbf0de';x.fillRect(0,0,W,H);
+  // рамка: верх і низ лишаються як є, розтягується тільки чистий папір посередині
+  if(fr){x.drawImage(fr,0,640,W,170,0,639,W,Math.max(1,H-638-639));x.drawImage(fr,0,0,W,640,0,0,W,640);x.drawImage(fr,0,810,W,638,0,H-638,W,638)}
+  x.textAlign='right';x.font='50px '+T;x.fillStyle=R;x.fillText('Смакуй 2027!',W-P+10,200);x.textAlign='left';
+  if(ph){x.save();x.beginPath();x.roundRect(400,235,586,420,22);x.clip();x.drawImage(ph,60,150,820,588,400,235,586,420);x.restore();x.strokeStyle='#c8922e';x.lineWidth=4;x.beginPath();x.roundRect(400,235,586,420,22);x.stroke()}
+  y=690;text('Шефкухар '+S.name.trim(),'700 32px '+N,R,44);text('Рецепт № '+num(r.no)+' з '+num(TOTAL),'500 26px '+N,K,38);y+=14;text(r.title,'56px '+T,K,64);y+=10;text(r.D.yield+', '+r.time,'500 30px '+N,K,42);
+  y+=34;text('Продукти','38px '+T,R,46);y+=6;r.ing.forEach(i=>text(i[0]+' — '+i[1]+(i[2]?' ('+i[2]+')':''),'500 29px '+N,K,40));
+  y+=34;text('Як готувати','38px '+T,R,46);r.steps.forEach((s,i)=>{y+=8;const y0=y;text(s,'500 29px '+N,K,40,P+48,W-2*P-48);x.font='700 29px '+N;x.fillStyle=R;x.fillText(i+1+'.',P,y0+40)});
+  y+=34;text('Правила вашої кухні','38px '+T,R,46);r.rules.forEach(q=>{y+=8;text(q[1],'500 29px '+N,K,40)});y+=34;text('Передбачення','38px '+T,R,46);y+=6;text(r.pred,'500 29px '+N,K,40,P,740);
+  const end=y;y+=40;text(r.wish,'38px '+T,R,50,P,520);return Math.max(end+500,y+260)};
+ cv.width=W;cv.height=10;const H=Math.round(paint(3000));cv.height=H;paint(H);
+ return cv}
+async function showCard(btn){
+ btn.disabled=true;const cv=await card(), url=cv.toDataURL('image/jpeg',.92);btn.disabled=false;
+ const d=document.createElement('div');d.id='save';d.setAttribute('role','dialog');d.setAttribute('aria-label','Картка на пам’ять');
+ d.innerHTML='<div class="nav"><button class="go" id="dl" hidden>Зберегти</button><button class="ghost" id="shut">Закрити</button></div><p>На телефоні: притисніть картинку й оберіть «Зберегти». На комп’ютері: права кнопка миші, «Зберегти зображення».</p>';
+ const i=new Image();i.src=url;i.alt='Картка з рецептом';d.append(i);document.body.append(d);$('#shut').focus();
+ const close=()=>{d.remove();btn.focus()};$('#shut').onclick=close;d.onkeydown=e=>{if(e.key==='Escape')close()};
+ const name='recept-2027.jpg', b=$('#dl');
+ if(window.claude?.use){const dl=await window.claude.use('downloads').catch(()=>null);if(dl){b.hidden=false;b.onclick=()=>cv.toBlob(q=>dl.save({filename:name,data:q}).catch(()=>{}),'image/jpeg',.92)}}
+ else{b.hidden=false;b.onclick=()=>{const a=document.createElement('a');a.href=url;a.download=name;a.click()}}}
+const plain=()=>{const r=recipe();return[r.title,`Шефкухар ${S.name.trim()}. ${r.D.yield}, ${r.time}`,'','Продукти:',...r.ing.map(i=>`• ${i[0]} — ${i[1]}${i[2]?` (${i[2]})`:''}`),'','Як готувати:',...r.steps.map((s,i)=>`${i+1}. ${s}`),'','Правила кухні:',...r.rules.map(q=>'• '+q[1]),'','Передбачення: '+r.pred,'',r.wish].join('\n')};
+
+/* ============ ЕКРАН ВЕДУЧОГО: 11 слайдів, 15 хвилин ============ */
+const names=(l,i=0)=>`<ul class="words">${l.map(x=>`<li>${x[i]}</li>`).join('')}</ul>`;
+const HOST=[
+ {m:1,st:0,tit:1,h:'Освітянський MasterChef: рецепт щасливого року',p:'',c:[["","Титульний екран, поки всі збираються. Коли готові починати, натисніть «Далі»."]],x:()=>''},
+ {m:1.5,st:0,h:'Смакуй 2027! Секретні інгредієнти щастя',p:'Новий рік — не за готовим рецептом. Кожен створює свій! Скануйте код або відкрийте посилання в чаті.',c:[["", "Тихо грає «Щедрик». Ведучі у фартухах, замість мікрофонів можна взяти дерев’яні ложки."], ["1", "Увага, увага! Говорить і показує новорічна кухня освітян Лисичанщини!"], ["2", "Шановні колеги! Протягом року ми з вами готували накази, звіти, довідки, плани, кошториси, освітні програми. Але сьогодні нарешті приготуємо щось для себе!"], ["1", "Сьогодні Центр професійного розвитку тимчасово змінює профіль діяльності. Вебінари скасовано, консультації замінено дегустаціями, а замість підвищення кваліфікації пропонуємо підвищення святкового настрою!"], ["2", "Вітаємо вас на кухні, де немає єдиного стандарту, типової програми й навіть перевірки результатів. Кожен із вас сьогодні — шефкухар власного 2027 року!"], ["1", "Наводьте камеру на код або відкривайте посилання в чаті. Впишіть ім’я й надягайте уявний ковпак. Готові? Тоді відчиняємо кухню!"]],
+  x:()=>`<div id="qr"></div><label for="url">Посилання для учасників<input id="url" type="url" placeholder="Вставте адресу сторінки"></label>`},
+ {m:1.5,st:1,h:'Що вам найбільше смакує?',p:'Оберіть свою фірмову страву й напишіть її в чат.',c:[["1", "Уявіть: вас запросили на велику новорічну вечерю освітян Лисичанщини. Умова одна: кожен приносить свою фірмову страву. Що оберете ви?"], ["2", "Пишіть назву в чат! Перевіримо, чи накриємо повноцінний стіл, чи знову прийдуть самі олів’є."], ["", "Коли відповіді зібралися, натисніть «Хто є хто» й зачитайте три-чотири характери."], ["1", "Салати серед нас є? Ви майстри поєднувати непоєднуване. А бутерброди? Це практики: результат без зайвих нарад!"], ["2", "А якщо ви десерт, то навіть у складному дні знаходите щось солодке. Тримайтеся поруч із нами, будь ласка."]],
+  x:()=>`<div><button class="ghost" id="who" aria-expanded="${who}">${who?'Сховати характери':'Хто є хто'}</button></div>`+(who?`<ul class="ask two">${Object.keys(DISH).map(k=>`<li><b>${DISH[k].t}</b><span>${CHAR[k]}</span></li>`).join('')}</ul><p class="note">Це святковий жарт, а не психологічний тест.</p>`:names(Object.values(DISH).map(d=>[d.t])))},
+ {m:1.5,st:2,h:'Ревізія холодильника 2026',p:'Викиньте до п’яти «продуктів», у яких вийшов термін придатності.',c:[["1", "Перш ніж готувати нову страву, відповідальний шеф перевіряє запаси. А в холодильнику за рік накопичилося чимало продуктів із простроченим терміном придатності."], ["2", "Ой, а що це в кутку? «Треба на вчора»… Стоїть тут іще з січня й досі гаряче!"], ["1", "А баночку «Я все зроблю сама» прошу уважно перевірити керівників. Можливо, її термін придатності давно минув?"], ["2", "Є там і справді важке. Оберіть те, з чим хочеться попрощатися саме вам. Уголос називати не обов’язково."], ["", "Пауза кілька секунд, без жартів."], ["1", "Беріть і викидайте. Акт списання складати не треба!"]],x:()=>names(OUT)},
+ {m:1,st:3,h:'Основа вашого року',p:'Оберіть одну баночку. Що в ній, поки таємниця.',c:[["2", "Холодильник чистий, тож готуємо! Кожна страва починається з основи. Чого ви хочете найбільше: для країни, для дому, для себе?"], ["1", "Обирайте те, чого справді хочете ви, а не те, чого від вас очікують інші."], ["2", "Що в баночці насправді, поки таємниця. Скажу лише, що це їстівне."]],x:()=>names(ORDER.base.map(i=>BASE[i]),1)},
+ {m:1,st:4,h:'Ярмарок бажань: на щодень',p:'Оберіть від однієї до трьох баночок.',c:[["1", "Ласкаво просимо на ярмарок бажань! Ціни сьогодні особливі: усе безкоштовно. Але не беремо ні звітів, ні довідок, ні навіть сертифікатів про підвищення кваліфікації."], ["2", "Премію бачимо, так, вона справді там стоїть. Беріть, поки не розібрали!"], ["1", "А «Кава, поки гаряча» — товар рідкісний. Кажуть, у закладах освіти її бачили лише двічі."], ["", "Бліц, поки обирають: «Що у 2027 році має бути у вас у необмеженій кількості?»"]],x:()=>names(ORDER.e.map(i=>E[i]))},
+ {m:1,st:5,h:'Ярмарок бажань: для душі',p:'Оберіть від однієї до трьох баночок.',c:[["2", "А тепер забудьте про роботу. Другий ряд ярмарку — для душі. Що зігріває ваше серце?"], ["1", "Бухгалтеріє, для вас окрема баночка: баланс, що зійшовся. З першого разу!"], ["", "Бліц: «Яку робочу справу ви хотіли б замінити годиною відпочинку?»"]],x:()=>names(ORDER.s.map(i=>L[i]))},
+ {m:1,st:6,h:'Наріжмо як слід',p:'Беріть ніж і натискайте на дошку, доки все не буде нарізано.',c:[["1", "Кошики повні? Тоді беремо ножі! Обережно, пальчики потрібні нам для звітів у січні."], ["2", "Чуєте? Це стукіт ножів по всій громаді! Придивіться: на дошці вже справжні продукти. Хто впізнав свій, пишіть у чат!"], ["", "Бліцінтерв’ю: двоє-троє відповідають голосом, решта пишуть у чаті."]],
+  x:()=>`<ul class="ask">${['Якої приправи найбільше бракувало у 2026 році?','Кого з колег ви запросили б на дегустацію?'].map(q=>`<li><b>Бліц</b><span>${q}</span></li>`).join('')}</ul>`},
+ {m:1.5,st:6,live:1,h:'Екстрене включення: освітянська кухня',p:'На кухні закінчилися особливі інгредієнти. Відповідайте в чат!',c:[["", "Музику тихіше, голос як у випуску новин."], ["1", "Перериваємо програму для термінового повідомлення! На нашій кухні закінчилися особливі інгредієнти. Потрібна допомога всієї освітянської команди!"], ["2", "Керівники шкіл, що робить навчальний рік успішним? Садочки, що таке щасливе дитинство? Одне слово в чат!"], ["1", "Управління освіти, з чого складається злагоджена команда? Бухгалтеріє, а чого у 2027 році має бути з профіцитом? ІРЦ, без чого неможливі підтримка й людяність?"], ["2", "А ЦПРПП додає від себе професійне натхнення та віру у власні можливості. Страву врятовано!"], ["", "Збережіть чат: відповіді знадобляться для спільної кулінарної книги."]],
+  x:()=>`<ul class="ask">${[['Керівники ЗЗСО','Інгредієнт успішного навчального року'],['Керівники ЗДО','Інгредієнт щасливого дитинства'],['Управління освіти','Інгредієнт злагодженої командної роботи'],['Централізована бухгалтерія','Чого у 2027 році має бути з профіцитом'],['ІРЦ','Інгредієнт, без якого неможливі підтримка та людяність'],['ЦПРПП','Додає натхнення та віру у власні можливості']].map(q=>`<li><b>${q[0]}</b><span>${q[1]}</span></li>`).join('')}</ul>`},
+ {m:1,st:7,h:'Секретна приправа з характером',p:'Оберіть одну баночку й прочитайте своє передбачення.',c:[["1", "Справжні шефкухарі ніколи не розкривають секретів. Але сьогодні зробимо виняток: у кожній баночці заховано передбачення на рік."], ["2", "Оберіть одну, прочитайте, і хай збувається! Кому випало найвлучніше? Пишіть у чат!"]],x:()=>names(SAUCE)},
+ {m:0.5,st:8,h:'Останній штрих',p:'Оберіть прикрасу й накрийте страву кришкою.',c:[["1", "Лишилася одна дрібка, щоб вийшла не просто страва, а свято. Прикрашаємо!"], ["2", "І накриваємо кришкою. Підглядати заборонено, навіть із метою моніторингу!"]],x:()=>names(FINW)},
+ {m:1.5,st:9,h:'Три, два, один… Піднімаємо кришку!',p:'Натисніть «Підняти кришку» й напишіть у чат назву своєї страви.',c:[["1", "Увага! Страви готові. Хто може, вмикайте камери: хочемо бачити обличчя шефів у цю мить."], ["2", "На рахунок три натискаємо «Підняти кришку». Раз! Два! Три!"], ["", "Музику голосніше. Дайте людям кілька секунд, щоб роздивилися свою страву."], ["1", "Напишіть у чат назву своєї страви! Зачитаємо найсмачніші."], ["2", "І головне: це справжній рецепт, його можна приготувати до новорічного столу. Натисніть «Картка на пам’ять», це наш маленький подарунок кожному з вас!"]],x:()=>`<div class="plates show">${Object.keys(DISH).map(k=>`<div>${pic(k)}</div>`).join('')}</div>`},
+ {m:1,st:9,h:'Книга рецептів',p:'Погортаймо, що наготувала наша кухня!',c:[["1", "А що ж вийшло на нашій спільній кухні? Відкриваємо книгу рецептів! У ній понад двісті тридцять мільйонів страв, тож гортаємо навмання."], ["", "Натисніть «Відкрити книгу». Погортайте три-чотири рецепти, зачитуйте лише назви."], ["2", "Яка назва! Кому така страва пасує? Зізнавайтеся в чаті!"], ["", "Дійдіть до сторінки зі знаком питання. Витримайте паузу."], ["1", "А ця сторінка порожня. Чому? Бо вона чекає на вас!"], ["2", "Приготуйте свою страву, сфотографуйте й надішліть нам. Тут буде ваше фото і ваш рецепт. Без печатки, підпису й вхідного номера!"]],x:()=>`<div><button class="go" id="hbo" style="font-size:22px;padding:18px 34px">Відкрити книгу</button></div><p class="note">Рецепти випадкові: хто що обрав, знає лише сам шефкухар.</p>`},
+ {m:1,st:9,h:'Смачного й мирного вам 2027 року!',p:'Смакуйте життя, додавайте щастя за смаком і бережіть себе! Приготуйте свою страву й надішліть нам фото для збірки «Рецепти щастя освітян».',c:[["1", "Дорогі колеги! Сьогодні кожен із нас створив власний рецепт. І хоча наші страви різні, є інгредієнти, яких ми бажаємо всім без винятку. Нехай основою 2027 року стане мир."], ["2", "Нехай у ньому буде вдосталь здоров’я, любові, тепла, приємних зустрічей і добрих новин. Нехай професійні успіхи додають натхнення, а не втоми."], ["1", "Нехай поруч будуть люди, з якими хочеться ділитися не лише робочими завданнями, а й радістю життя."], ["2", "І нехай найзаповітнішою спільною мрією, що здійсниться, стане можливість зібратися за одним святковим столом у рідному Лисичанську."], ["Разом", "З Новим 2027 роком! Смакуйте життя, додавайте щастя за смаком і бережіть себе!"]],x:()=>''}];
+// Жартівливі характери за обраною стравою й передбачення з баночок-приправ (порядок як у SAUCE)
+const CHAR={salat:'Майстри поєднувати непоєднуване. З будь-якої ситуації створюють щось прекрасне.',buter:'Практики. Знають, як швидко отримати результат без зайвих нарад.',zakuska:'Генератори ідей. Однієї ідеї їм завжди замало.',myaso:'Люди рішучих дій. Якщо беруться до справи, то ґрунтовно.',ryba:'Дипломати. Уміють знаходити вихід навіть із найскладніших ситуацій.',pyrih:'Творці затишку. Уміють об’єднувати людей навколо спільної справи.',desert:'Оптимісти. Навіть у складному дні знаходять щось солодке.',napii:'Душа компанії. Створюють атмосферу й об’єднують усіх.'};
+const PRED=['У 2027 році на вас чекають приємні несподіванки, яких немає в річному плані.','У вас з’явиться час на те, що ви давно відкладали.','Ваш найкращий проєкт нового року може початися зі слів «А давайте!».','Нехай у вашому житті буде більше приводів для святкування, ніж для звітування.','Нехай кожне ваше «треба» знаходить місце поруч із «хочу».','Нехай кількість щасливих моментів перевищить кількість робочих повідомлень.'];
+let who=false;
+const speech=c=>c.map(([w,s])=>w?`<p><b>${w==='Разом'?'Разом':'Ведуча '+w}.</b> ${s}</p>`:`<p class="tip">${s}</p>`).join('');
+const fmt=s=>(s<0?'−':'')+Math.floor(Math.abs(s)/60)+':'+String(Math.abs(s)%60).padStart(2,'0');
+// Приклад вибору, який видно на екрані ведучого
+const DEMO={base:1,e:[1,11],s:[0,1,2],dish:'salat'};
+function titul(on){document.body.classList.toggle('titul',!!on);const e=$('#tit');if(!on){e?.remove();return}if(e)return;
+ const d=document.createElement('div');d.id='tit';d.innerHTML='<div class="st"></div><h1>Освітянський MasterChef: рецепт щасливого року</h1>';document.body.append(d)}
+function drawHost(){if(hb&&HOST[host].h!=="Книга рецептів"){hb=null;$("#book")?.remove()}
+ if(LIVE&&!isHost){$('.bar')?.remove();document.body.classList.remove('hosting');view(NEW(),0);panel.innerHTML=gate();$('#code').onkeydown=e=>{if(e.key==='Enter')enter()};return}
+ if(LIVE&&!adopted&&online())setTimeout(()=>{if(!adopted)adopt()},2500);
+ document.body.classList.add('hosting');titul(HOST[host].tit&&!prompt_());const t=HOST[host],k=t.st;view({...DEMO,...k<4?{e:[],s:[]}:k<5?{s:[]}:{},sauce:k>6?0:null,fin:k>7?5:null,cut:t.live?15:8,out:k===2?[6,8,21]:[]},k,k>8);if(k===9)spark();
+ if(prompt_()){document.body.classList.add('prompt');panel.innerHTML=`<p class="lead">Зараз на екрані</p><h2>${t.h}</h2><div class="cue say">${speech(t.c)}</div>${HOST[host+1]?`<p class="lead">Далі: ${HOST[host+1].h}</p>`:''}`}else{document.body.classList.remove('prompt');
+ panel.innerHTML=`<h1>${t.h}</h1><p class="big">${t.p}</p>${t.x()}`}
+ if(!$('.bar')){const b=document.createElement('div');b.className='bar';b.innerHTML='<button class="ghost" id="hp" aria-label="Попередній слайд">Назад</button><button class="go" id="hn">Далі</button><span id="hc"></span><output id="ht"></output><button class="ghost" id="hs"></button>'+(LIVE?'<button class="ghost" id="hf"></button><button class="ghost" id="hr">З нуля</button><span id="net"></span>':'')+(FRAMED?'':(LIVE?'<button class="ghost" id="hg">Рецепт гостя поруч</button>':'')+'<button class="ghost" id="hx">Вийти</button>');document.body.append(b)}
+ if(!run&&!left)left=t.m*60;tick();
+ const u=$('#url');if(u){if(!linkUrl&&/^https?:/.test(location.href)&&!/claude/.test(location.host))linkUrl=location.href.split(/[#?]/)[0].replace(/index\.html$/,'');u.value=linkUrl;const q=()=>{const z=$('#qr');z.innerHTML='';if(/^https?:\/\/\S+\.\S+/.test(linkUrl)&&window.qrcode)try{const c=qrcode(0,'M');c.addData(linkUrl);c.make();z.innerHTML=c.createSvgTag({cellSize:6,margin:0,scalable:true})}catch(e){}};u.oninput=()=>{linkUrl=u.value.trim();try{localStorage.setItem(KEY+'-url',linkUrl)}catch(e){}q()};q()}}
+function tick(){const o=$('#ht');if(!o)return;o.textContent=fmt(left);o.className=left<0?'late':'';$('#hc').textContent=host?`${host} із ${HOST.length-1}`:'Титул';$('#hs').textContent=run?'Пауза':LIVE?'Таймер':'Старт таймера';if(LIVE)netBar()}
+function slide(d){const n=host+d;if(n<0||n>=HOST.length)return;host=n;who=false;left=HOST[n].m*60;drawHost();command();if(HOST[n].st===9&&HOST[n-1]?.st<9)fanfare()}
+setInterval(()=>{if(run&&$('.bar')){left--;tick()}},1000);
+
+/* ============ МУЗИКА ============
+   Обидві мелодії в суспільному надбанні: «Щедрик» М. Леонтовича та Jingle Bells Дж. Пірпонта.
+   Звучать як музична скринька, файли не потрібні. Нота: [висота MIDI, тривалість у чвертках]    */
+const MOT=[[70,1],[69,.5],[70,.5],[67,1]], HI=[[74,1],[72,.5],[74,.5],[70,1]], x4=a=>[...a,...a,...a,...a];
+const TOP=[[79,1],[79,.5],[79,.5],[77,.5],[75,.5],[74,1],[74,.5],[74,.5],[72,.5],[70,.5],[72,1],[72,.5],[72,.5],[74,.5],[72,.5],...MOT];
+const low=(...n)=>n.map(x=>[x,3]), rest=n=>[[0,n]];
+const VERSE=[[62,1],[71,1],[69,1],[67,1],[62,4],[62,1],[71,1],[69,1],[67,1],[64,4],[64,1],[72,1],[71,1],[69,1],[66,4],[74,1],[74,1],[72,1],[69,1],[71,4]];
+const CH=[[71,1],[71,1],[71,2],[71,1],[71,1],[71,2],[71,1],[74,1],[67,1.5],[69,.5],[71,4],[72,1],[72,1],[72,1.5],[72,.5],[72,1],[71,1],[71,1],[71,.5],[71,.5]];
+const CB=[43,43,43,43,48,43];
+const SONG={
+ sh:{bpm:152,v:[[...x4(MOT),...x4(MOT),...x4(HI),...TOP,...TOP,...x4(MOT),...x4(MOT)],
+  [...rest(12),...low(55,53,51,50),...low(55,53,51,50),...low(48,55,53,50,48,55,53,50),...low(55,53,51,50),...low(55,55,55,55)],
+  [...rest(24),...x4(MOT)]]},
+ jb:{bpm:176,bells:true,v:[[...VERSE,...CH,[71,1],[69,1],[69,1],[71,1],[69,2],[74,2],...CH,[74,1],[74,1],[72,1],[69,1],[67,4]],
+  [43,43,43,48,48,50,50,43,...CB,45,50,...CB,50,43].flatMap(b=>[[b,1],[b+12,1],[b+7,1],[b+12,1]])]}};
+const len=v=>v.reduce((s,n)=>s+n[1],0);
+let AC=null,out=null,mix=null,song='',timer=0,next=0,queue=[];
+function audio(){if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();out=AC.createGain();out.connect(AC.destination);
+  const d=AC.createDelay(1),f=AC.createGain();d.delayTime.value=.27;f.gain.value=.26;out.connect(d);d.connect(f);f.connect(d);f.connect(AC.destination);volume()}
+ AC.resume();return AC}
+function volume(){if(out)out.gain.setTargetAtTime(($('#vol').value/100)**2*2.2,AC.currentTime,.03)}
+function bell(m,t,g,to){const f=440*2**((m-69)/12);[[1,1,1.5],[2,.32,.8],[4.02,.12,.35]].forEach(([k,a,d])=>{const o=AC.createOscillator(),e=AC.createGain();o.frequency.value=f*k;e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(g*a,t+.006);e.gain.exponentialRampToValueAtTime(.0004,t+d);o.connect(e);e.connect(to);o.start(t);o.stop(t+d+.05)})}
+let noise=null;
+function jingle(t,g,to){if(!noise){noise=AC.createBuffer(1,AC.sampleRate*.12,AC.sampleRate);const c=noise.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=(Math.random()*2-1)*(1-i/c.length)**3}
+ const s=AC.createBufferSource(),h=AC.createBiquadFilter(),e=AC.createGain();s.buffer=noise;h.type='highpass';h.frequency.value=7000;e.gain.value=g;s.connect(h);h.connect(e);e.connect(to);s.start(t)}
+function feed(){if(!song)return;const s=SONG[song],q=60/s.bpm;
+ while(next<AC.currentTime+2){const L=len(s.v[0]);s.v.forEach((v,i)=>{let b=0;for(const [m,d] of v){if(m)queue.push([next+b*q,m,i?.11:.2]);b+=d}});
+  if(s.bells)for(let b=0;b<L;b++)queue.push([next+b*q,0,b%2?.1:.17]);next+=L*q+(song==='sh'?.6:.3);queue.sort((a,b)=>a[0]-b[0])}
+ while(queue.length&&queue[0][0]<AC.currentTime+1.6){const [t,m,g]=queue.shift();if(t<AC.currentTime-.05)continue;m?bell(m,t,g,mix):jingle(t,g,mix)}}
+function play(k){audio();if(mix){const old=mix;old.gain.setTargetAtTime(0,AC.currentTime,.15);setTimeout(()=>old.disconnect(),1200)}
+ clearInterval(timer);song=k;queue=[];mix=null;
+ if(k){mix=AC.createGain();mix.connect(out);next=AC.currentTime+.15;feed();timer=setInterval(feed,250)}
+ document.querySelectorAll('[data-song]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.song===k));$('#mb').classList.toggle('on',!!k);$('#mb span').textContent=k?(k==='sh'?'«Щедрик»':'Jingle Bells'):'Музика'}
+// Дзвіночки на дії звучать лише тоді, коли людина сама ввімкнула музику
+const ping=()=>{if(song)bell([79,82,86,91][Math.floor(Math.random()*4)],AC.currentTime,.12,out)};
+const knock=()=>{if(!song)return;const o=AC.createOscillator(),e=AC.createGain(),t=AC.currentTime;o.frequency.setValueAtTime(230,t);o.frequency.exponentialRampToValueAtTime(75,t+.07);e.gain.setValueAtTime(.5,t);e.gain.exponentialRampToValueAtTime(.001,t+.1);o.connect(e);e.connect(out);o.start(t);o.stop(t+.12)};
+const fanfare=()=>{if(song)[67,70,74,79,82,86,91].forEach((m,i)=>bell(m,AC.currentTime+i*.09,.17,out))};
+
+/* ============ ПОДІЇ ============ */
+$('#vol').addEventListener('input',volume);
+document.addEventListener('click',e=>{if(!$('#mp').hidden&&!e.target.closest('#mus')){$('#mp').hidden=true;$('#mb').setAttribute('aria-expanded',false)}});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.song!=null){if(small.matches){$('#mp').hidden=true;$('#mb').setAttribute('aria-expanded',false)}return play(b.dataset.song)}const k=b.dataset.k;
+ if(k){const v=k==='dish'?b.dataset.v:+b.dataset.v;
+  if(k!=='sauce'&&k!=='fin')S.cut=0;
+  if(Array.isArray(S[k])){const l=S[k],i=l.indexOf(v);if(i>=0)l.splice(i,1);else{if(l.length>=MAX[k])l.shift();l.push(v)}}
+  else S[k]=v;
+  ping();
+  return sync()}
+ ({cutb:()=>chop(),mb:()=>{const p=$('#mp');p.hidden=!p.hidden;b.setAttribute('aria-expanded',!p.hidden)},next:()=>move(1),back:()=>move(-1),open:()=>{if(!canOpen())return;S.open=true;S.nm=0;drawEnd();spark();fanfare();scrollTo({top:0})},again:()=>{S={...NEW(),name:S.name,step:1};draw();scrollTo({top:0})},
+  rename:()=>{S.nm++;document.querySelectorAll('.ttl').forEach(t=>t.textContent=recipe().title);persist()},
+  enter:()=>enter(),alone:()=>{solo=true;refresh()},hr:()=>restart(b),hf:()=>{free=!free;command()},read:()=>{leaf=0;book()},hbo:()=>hbOpen(),hbr:()=>{const o=hb.L[hb.i];hb.L[hb.i]=spec(Object.keys(DISH).filter(k=>k!==o.dish)[rndOf(7)]);turnPage(1,hbDraw)},hbq:()=>{const go=()=>{if(!hb)return;const k=hb.L.indexOf('ask')-hb.i;if(k>0){hb.i++;turnPage(1,hbDraw,k>1?330:1000,go)}};go()},ln:()=>{if(hb)return hbGo(1);leaf++;turnPage(1,book)},lp:()=>{if(hb)return hbGo(-1);leaf--;turnPage(-1,book)},lx:()=>{hb=null;$('#book').remove();$('#hbo')?.focus();$('#read')?.focus()},
+  img:()=>showCard(b),copy:async()=>{try{await navigator.clipboard.writeText(plain());b.textContent='Скопійовано'}catch(_){b.textContent='Не вдалося скопіювати'}setTimeout(()=>b.textContent='Скопіювати рецепт',2000)},
+  who:()=>{who=!who;drawHost()},hn:()=>slide(1),hp:()=>slide(-1),hs:()=>{run=!run;tick()},hg:()=>{location.href=location.pathname+'?razom'},hx:()=>{location.hash=''}})[b.id]?.()});
+document.addEventListener('keydown',e=>{if($('#book')){if(e.key==='Escape')$('#lx').click();if(e.key==='ArrowRight')$('#ln').click();if(e.key==='ArrowLeft')$('#lp').click();return}if(!$('.bar')||e.target.matches('input'))return;if(e.key==='ArrowRight'||e.key==='PageDown')slide(1);if(e.key==='ArrowLeft'||e.key==='PageUp')slide(-1)});
+function chop(){if(S.step!==6||location.hash||S.cut>=CHOPS*toCut(S).length)return;S.cut++;knock();sync()}
+$('#scene').addEventListener('click',chop);
+addEventListener('hashchange',()=>{if(LIVE&&onHost())links.forEach(c=>c.connected&&c.subscribe(TOP_+'#'));draw()});
+
+const valid=s=>s&&Array.isArray(s.out)&&Array.isArray(s.e)&&Array.isArray(s.s)&&s.step>=0&&s.step<10&&(!s.dish||DISH[s.dish]);
+const start=d=>{if(LIVE&&RAZOM)return razom();let v=d?.S;if(!v)try{v=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(valid(v))S={...NEW(),...v};if(d?.host&&!LIVE)host=d.host;try{linkUrl=localStorage.getItem(KEY+'-url')||''}catch(e){}draw();connect()};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,host}));
+addEventListener('load',()=>warm(['holodylnyk','myska','yarmarok',...Array.from({length:12},(_,i)=>'b'+i)]));
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+</body>
+</html>
